@@ -1,0 +1,41 @@
+---
+title: "Resources"
+---
+
+## Canonical textbooks
+
+- **Boyd & Vandenberghe, *Introduction to Applied Linear Algebra***. The most readable modern applied text. Free: <https://web.stanford.edu/~boyd/vmls/>.
+- **Strang, *Linear Algebra and Its Applications***. Classic; strong geometric intuition.
+- **Trefethen & Bau, *Numerical Linear Algebra***. The reference for conditioning, stability, iterative methods.
+- **Golub & Van Loan, *Matrix Computations***. The encyclopedia. Reach for it when a specialised decomposition isn't working.
+
+## Julia ecosystem for linear algebra
+
+| Package | What for |
+|---|---|
+| `LinearAlgebra` (stdlib) | Everything in this course |
+| `SparseArrays` (stdlib) | Sparse matrices, sparse LU/QR/Cholesky |
+| `StaticArrays` | Tiny fixed-size matrices (3×3 rotations etc.); ~10× faster for small sizes |
+| `IterativeSolvers.jl` | CG, GMRES, BiCGStab, Krylov methods |
+| `LowRankApprox.jl` | Randomised SVD, randomised QR |
+| `Arpack.jl` | Eigenvalue computations for sparse / large matrices |
+| `BenchmarkTools.jl` | Reliable microbenchmarks |
+
+## Related courses on the AIRINA catalogue
+
+- [Numerical Analysis](https://airina-labs.github.io/courses/academic/analyse-numerique/) — root-finding, interpolation, ODEs; the sister methods course
+- [Optimisation Convexe](https://airina-labs.github.io/courses/applied/optimisation-convexe/) — least-squares' convex-optimisation parent
+- [Machine Learning](https://airina-labs.github.io/courses/applied/apprentissage-automatique/) — downstream applications of least-squares and SVD
+
+## Suggested exercises (end of each lecture, build up)
+
+1. **Matrix construction.** Build a $5 \times 5$ symmetric positive-definite matrix with eigenvalues $1, 2, 3, 4, 5$ exactly. (Hint: `Q * Diagonal(λ) * Q'` with `Q` orthogonal.)
+2. **Decomposition dispatch.** Time `A \ b` for `A` as (a) random square, (b) `Symmetric(A' * A + I)`, (c) `SparseMatrixCSC`. Explain the gap.
+3. **Rank-deficient least squares.** Construct an $A$ with rank 2 in $\mathbb{R}^{100 \times 5}$. Show that `A \ b` picks a specific solution (pseudoinverse); verify it has minimum norm among all solutions.
+4. **Spectral clustering.** Build the graph Laplacian of a two-moons point cloud. Spectrally cluster using the eigenvectors for the two smallest nonzero eigenvalues.
+
+## Datasets to practice on
+
+- `RDatasets.jl` — classic datasets (`iris`, `boston`) for regression practice
+- `MLDatasets.jl` — MNIST, CIFAR-10 for PCA / low-rank experiments
+- Your own data — bring a `.csv`; `CSV.jl` + `DataFrames.jl` will load it in two lines.

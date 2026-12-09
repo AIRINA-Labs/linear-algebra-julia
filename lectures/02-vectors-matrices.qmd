@@ -1,0 +1,86 @@
+---
+title: "2 · Vectors and matrices in Julia"
+subtitle: "Column convention, broadcasting, and the standard library"
+---
+
+## Vectors are columns by default
+
+`Vector{T}` in Julia is `Array{T, 1}` — a 1-D array. Mathematically, we treat it as a **column vector**. Row vectors are obtained via adjoint: `v'` gives an `Adjoint{T, Vector{T}}` which behaves like a 1 × n matrix.
+
+```julia
+v = [1.0, 2.0, 3.0]       # 3-element Vector{Float64} (column)
+v'                         # 1×3 Adjoint (row)
+v' * v                     # scalar: ‖v‖²
+v * v'                     # 3×3 outer product (rank-1)
+```
+
+## Matrices
+
+`Matrix{T}` is `Array{T, 2}`.
+
+```julia
+A = [1 2 3; 4 5 6; 7 8 10]   # 3×3 Matrix{Int}
+size(A)                       # (3, 3)
+A[2, :]                       # second row (as Vector)
+A[:, 2]                       # second column (as Vector)
+A[2:3, 1:2]                   # 2×2 submatrix
+```
+
+Construction helpers:
+
+```julia
+zeros(3, 4)          # 3×4 of 0.0
+ones(2, 2)           # 2×2 of 1.0
+I(5)                 # 5×5 identity (from LinearAlgebra)
+diagm([1, 2, 3])     # 3×3 diagonal matrix with specified diagonal
+rand(3, 3)           # Uniform [0, 1)
+randn(3, 3)          # Standard normal
+```
+
+## Three ways to multiply
+
+```julia
+A * B    # matrix multiplication (requires size(A, 2) == size(B, 1))
+A .* B   # element-wise (Hadamard) — requires matching shapes
+kron(A, B)   # Kronecker product
+```
+
+The dot is the "broadcast" operator. It extends element-wise to any function: `sin.(A)`, `exp.(A)`, `(a, b) -> a + b.(A, B)`.
+
+## The standard library
+
+`using LinearAlgebra` brings in the canonical functions:
+
+```julia
+using LinearAlgebra
+
+tr(A)             # trace
+det(A)            # determinant (avoid for large A — use logabsdet or cond)
+inv(A)            # inverse — rarely what you want; prefer A \ b
+rank(A)           # numerical rank
+norm(v)           # ‖v‖₂ by default; norm(v, 1), norm(v, Inf) etc.
+dot(u, v)         # inner product
+cross(u, v)       # cross product (3D only)
+```
+
+And the specialised types:
+
+```julia
+Symmetric(A)          # treat A as symmetric — triggers specialised algorithms
+Hermitian(A)          # complex analogue
+Diagonal([1, 2, 3])   # 3×3 diagonal matrix, stored as 3-vector
+UpperTriangular(A)
+LowerTriangular(A)
+Tridiagonal(A)
+SymTridiagonal(A)
+```
+
+## Pitfalls
+
+- **Views vs copies.** `A[2:3, :]` creates a *new* array. For a view (no copy), use `@view A[2:3, :]` or `view(A, 2:3, :)`.
+- **Broadcasting arithmetic is not matrix arithmetic.** `A .* B` is Hadamard, not matmul. Easy to confuse.
+- **Mutation is explicit.** Functions ending in `!` (like `mul!`) mutate their first argument; otherwise they return a new array.
+
+## Next
+
+→ [Lecture 3 · Linear maps and matrix representations](03-linear-maps.qmd) · or try [Lab 1 · Julia first contact](../labs/01-first-contact.qmd)

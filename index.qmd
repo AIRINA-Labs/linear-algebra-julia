@@ -1,0 +1,53 @@
+---
+title: "Applied Linear Algebra with Julia"
+subtitle: "A course by AIRINA Labs — lectures + runnable Julia labs"
+author: "AIRINA Labs"
+date: last-modified
+listing:
+  - id: lectures-list
+    contents:
+      - lectures/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+  - id: labs-list
+    contents:
+      - labs/*.qmd
+    type: table
+    fields: [title, subtitle]
+    sort: "filename"
+    sort-ui: false
+    filter-ui: false
+format:
+  html:
+    toc: false
+    page-layout: full
+---
+
+## What this course is
+
+Linear algebra is the **operating system** of applied mathematics. Scientific computing, machine learning, signal processing, quantitative finance — everything runs on vectors, matrices, and the decompositions that break them apart. This course covers that operating system, with **Julia** as the host language: fast enough to do real work, syntactically close to the math, and designed around multiple dispatch which makes linear-algebra code read almost exactly like linear-algebra notation.
+
+Topics: vectors and matrices, linear maps and matrix representations, four canonical decompositions (LU, QR, Cholesky, SVD), and applications to least squares, PCA, graph Laplacians, and Markov chains.
+
+## How to use this site
+
+- **Lectures** cover the mathematics with figures and small Julia snippets illustrating each definition.
+- **Labs** are runnable Julia notebooks — each one builds a reusable utility (a least-squares solver, a PCA pipeline, a Markov-chain simulator).
+- **Resources** collects canonical references and the Julia ecosystem for numerical linear algebra.
+
+## Lectures
+
+::: {#lectures-list}
+:::
+
+## Labs
+
+::: {#labs-list}
+:::
+
+## Where this fits
+
+This is one course from the [AIRINA Labs catalogue](https://airina-labs.github.io/courses/). For the full list of 43 courses (academic + applied tracks, bilingual FR/EN), see the catalogue. The sister site for Topological Data Analysis is at <https://airina-labs.github.io/tda/>.

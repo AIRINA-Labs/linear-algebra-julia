@@ -1,0 +1,66 @@
+---
+title: "4 · Four canonical decompositions"
+subtitle: "LU, QR, Cholesky, SVD — what they are and when to use which"
+---
+
+::: {.callout-warning}
+### Status
+Draft outline — proofs + benchmarks to follow.
+:::
+
+## LU: the general-purpose solver
+
+For a square matrix $A$ (possibly needing partial pivoting), factor as $PA = LU$ with $P$ a permutation, $L$ unit lower triangular, $U$ upper triangular. Then $A x = b$ becomes two triangular solves.
+
+```julia
+F = lu(A)                    # returns an LU factorisation object
+x = F \ b                    # reuses the factorisation
+```
+
+**When to prefer**: general dense square systems, when $A$ has no particular structure.
+
+## QR: least squares, orthogonal change of basis
+
+Factor $A = QR$ with $Q$ orthogonal (columns orthonormal), $R$ upper triangular. Especially useful for rectangular $A$ — least-squares $\min \|A x - b\|_2$ becomes $R x = Q^T b$.
+
+```julia
+F = qr(A)                    # thin QR for rectangular A
+x = F \ b                    # solves least squares
+```
+
+**When to prefer**: least-squares, overdetermined systems, when $A$ is tall-and-thin.
+
+## Cholesky: symmetric positive-definite systems
+
+For $A$ symmetric positive-definite, $A = L L^T$ with $L$ lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.
+
+```julia
+F = cholesky(Symmetric(A))   # mark A as symmetric so Julia picks Cholesky
+x = F \ b
+```
+
+**When to prefer**: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.
+
+## SVD: the universal screwdriver
+
+$A = U \Sigma V^T$ with $U, V$ orthogonal and $\Sigma$ diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.
+
+```julia
+F = svd(A)
+x = F.V * (F.S .\ (F.U' * b))   # Moore–Penrose pseudoinverse × b, or just use pinv(A) * b
+```
+
+**When to prefer**: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.
+
+## Quick selection rule
+
+| If $A$ is… | Use |
+|---|---|
+| Square, general | LU |
+| Tall-and-thin, full rank | QR |
+| Symmetric positive-definite | Cholesky |
+| Rank-deficient or need low-rank approx | SVD |
+
+## Next
+
+→ [Lecture 5 · Applications](05-applications.qmd)

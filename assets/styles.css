@@ -1,0 +1,37 @@
+/* AIRINA Labs — Linear Algebra with Julia · light brand touches on top of cosmo */
+
+:root {
+  --airina-forest: #2D6A4F;
+  --airina-orange: #C97A1F;
+  --airina-cream:  #F2EBD3;
+  --julia-purple:  #9558B2;
+}
+
+/* Brand the primary nav with Julia purple blended toward forest */
+.navbar.bg-primary, .navbar-dark.bg-primary {
+  background-color: #3F4F6E !important;
+}
+
+.quarto-section-identifier { display: none; }
+h2 {
+  border-left: 3px solid var(--julia-purple);
+  padding-left: 0.6rem;
+  margin-top: 2.2rem;
+}
+
+.callout-note { border-left-color: var(--airina-forest); }
+.callout-warning { border-left-color: var(--airina-orange); }
+
+#TOC a.active, #TOC a:hover { color: var(--julia-purple); }
+.code-copy-button:hover { color: var(--airina-orange); }
+
+.page-footer {
+  background: var(--airina-cream) !important;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Julia code blocks — slight purple hairline on the left */
+div.sourceCode:has(code.language-julia),
+pre.sourceCode.julia {
+  border-left: 2px solid var(--julia-purple);
+}

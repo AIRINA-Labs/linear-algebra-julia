@@ -1,0 +1,56 @@
+---
+title: "About this course"
+---
+
+## Scope and audience
+
+This is an undergraduate-to-graduate course on **applied linear algebra**, delivered open-access by [AIRINA Labs](https://airina-labs.github.io/AIRINA-Labs/) and taught in [Julia](https://julialang.org/). It assumes real-analysis-calibre mathematical maturity but no prior linear algebra.
+
+## Prerequisites
+
+| Topic | Level needed |
+|---|---|
+| Mathematical maturity | Comfort with proofs, definitions, abstraction |
+| Programming | Any language — syntax is learnable in a weekend |
+| Prior linear algebra | **Not required** — this course starts from scratch |
+
+## Why Julia (and not Python or MATLAB)
+
+- **Speed.** Compiled, within a factor of 1–2 of C for numerical code. No `numpy` as a layer between you and performance.
+- **Notation.** `A*x`, `A \ b`, `A'`, `tr(A)`, `eigvals(A)` — Julia syntax reads like the math on the page.
+- **Multiple dispatch.** Linear algebra is dispatched on matrix type (`Symmetric`, `Diagonal`, `Tridiagonal`, `SparseMatrixCSC`, …) — the compiler picks the right algorithm automatically.
+- **Open source.** No MATLAB licence; no Python-C boundary.
+
+## Software setup
+
+```julia
+# Install Julia 1.10+ from https://julialang.org/downloads/
+# Then launch the REPL and install packages:
+import Pkg
+Pkg.add(["LinearAlgebra", "Statistics", "Plots", "DataFrames", "CSV", "BenchmarkTools"])
+```
+
+A `Project.toml` with pinned versions will be added once the lab notebooks stabilise.
+
+## Licence
+
+- Content: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Code: MIT
+
+## Citation
+
+```bibtex
+@misc{airina2026lajulia,
+  title        = {Applied Linear Algebra with Julia},
+  author       = {{AIRINA Labs}},
+  year         = {2026},
+  howpublished = {\url{https://airina-labs.github.io/linear-algebra-julia/}},
+  note         = {Open-access course site}
+}
+```
+
+## Related
+
+- [Full AIRINA Labs catalogue](https://airina-labs.github.io/courses/) — 43 courses
+- [TDA course site](https://airina-labs.github.io/tda/) — sister site, same scaffold
+- [Linear Algebra PDF notes (FR + EN)](https://airina-labs.github.io/courses/academic/algebre-lineaire/) — self-contained textbook companion

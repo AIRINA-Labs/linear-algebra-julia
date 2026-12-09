@@ -1,0 +1,68 @@
+---
+title: "1 · Why Julia, for linear algebra?"
+subtitle: "The language, the ecosystem, and what you lose by not using it"
+---
+
+## Three reasons that outweigh the rest
+
+### 1. Syntax reads like the mathematics
+
+Julia's notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:
+
+::: {.panel-tabset}
+#### Julia
+```julia
+x = A \ b
+```
+
+#### Python / NumPy
+```python
+x, *_ = np.linalg.lstsq(A, b, rcond=None)
+```
+
+#### MATLAB
+```matlab
+x = A \ b;   % same as Julia, actually
+```
+:::
+
+Transpose is `A'`. Element-wise multiplication is `A .* B`. Matrix multiplication is `A * B`. The multiplication asterisk doesn't dual-meaning as string concatenation or list repetition. When you write `x'*A*x`, you mean the quadratic form — the compiler knows it.
+
+### 2. Speed without leaving the language
+
+Julia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn't vectorise cleanly (loops, branching, custom matrix structures). The `BenchmarkTools.jl` package lets you measure this directly:
+
+```julia
+using BenchmarkTools, LinearAlgebra
+
+n = 1000
+A = randn(n, n); b = randn(n)
+
+@btime $A \ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath
+```
+
+You can port the inner loop of an iterative solver to native Julia without "dropping to C". That matters when your algorithm isn't in the standard libraries yet.
+
+### 3. Multiple dispatch for matrix types
+
+`LinearAlgebra.jl` ships with specialised types — `Symmetric`, `Hermitian`, `Diagonal`, `Tridiagonal`, `UpperTriangular`, `SparseMatrixCSC` — and the operators are **dispatched on type**. If `A isa Symmetric`, then `A \ b` calls a Bunch–Kaufman solver, not LU-with-pivot. You don't call the right function; you create the right type. The compiler picks the right algorithm.
+
+```julia
+using LinearAlgebra, SparseArrays
+
+A = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)
+b = randn(1000)
+
+x = A \ b    # dispatches to sparse LU — you didn't ask for it
+```
+
+## What you lose by sticking with Python or MATLAB
+
+- **Python/NumPy**: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.
+- **MATLAB**: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.
+
+Neither is wrong for most applied work. The argument for Julia is: when the algorithm isn't in the library yet, you don't want to drop out of the language to write it.
+
+## Next
+
+→ [Lecture 2 · Vectors and matrices in Julia](02-vectors-matrices.qmd)

@@ -1,0 +1,100 @@
+---
+title: "Lab 1 · Julia first contact"
+subtitle: "From REPL to a working least-squares solver in 60 lines"
+---
+
+## Goal
+
+By the end of this lab you can:
+
+1. Install Julia + packages
+2. Construct vectors and matrices
+3. Solve a least-squares problem three ways (direct, QR, SVD) and compare timing
+4. Plot the fit
+
+## 0. Install
+
+```bash
+# https://julialang.org/downloads/
+# Launch:
+julia
+```
+
+In the REPL, enter package mode with `]`:
+
+```julia
+(v1.10) pkg> add LinearAlgebra Statistics Plots BenchmarkTools
+```
+
+Back out with Backspace.
+
+## 1. Load the standard libraries
+
+```julia
+using LinearAlgebra, Statistics, Plots, BenchmarkTools
+```
+
+## 2. Generate a noisy linear dataset
+
+```julia
+rng_seed = 42
+# Pseudo-random — make it reproducible
+using Random; Random.seed!(rng_seed)
+
+n = 200           # samples
+x = sort(10 .* rand(n))
+true_slope = 2.5
+true_intercept = 1.2
+y = true_slope .* x .+ true_intercept .+ 0.6 .* randn(n)
+
+scatter(x, y, label="data", ms=3, legend=:topleft)
+```
+
+## 3. Three ways to fit the line
+
+Build the design matrix $A$ with a column of ones (for the intercept) and the column $x$:
+
+```julia
+A = hcat(ones(n), x)     # n×2
+```
+
+Then:
+
+```julia
+# (a) Backslash — Julia picks the best algorithm (QR for tall-and-thin)
+β̂_bs = A \ y
+
+# (b) Normal equations — small system, Cholesky under the hood
+β̂_ne = (A' * A) \ (A' * y)
+
+# (c) SVD — pseudoinverse, works even if A is rank-deficient
+β̂_svd = pinv(A) * y
+
+β̂_bs, β̂_ne, β̂_svd        # all three should match to machine precision
+```
+
+## 4. Benchmark
+
+```julia
+@btime $A \ $y;
+@btime ($A' * $A) \ ($A' * $y);
+@btime pinv($A) * $y;
+```
+
+Rough expectations: backslash is fastest, normal equations close, SVD slowest by 2–3×. The gap grows with $n$.
+
+## 5. Plot the fit
+
+```julia
+plot!(x, A * β̂_bs; label="OLS fit", lw=2, color=:orange)
+```
+
+## Why this lab matters
+
+Three dispatch paths in four lines of Julia. On the next lab, we'll build a reusable `fit_ols(A, y)` function that returns residuals, standard errors, and predictions — the same shape as `scikit-learn` but twenty lines of host-language code instead of a wrapped C extension.
+
+## Try this
+
+- Add a quadratic term: `A = hcat(ones(n), x, x.^2)`. How does the fit change?
+- Add outliers by replacing `y[10] += 50` and re-fit. Which of the three methods is most robust?
+- Increase `n` to 100_000 and re-benchmark. Which method scales best?

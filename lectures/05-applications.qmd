@@ -1,0 +1,55 @@
+---
+title: "5 · Applications"
+subtitle: "Least squares, PCA, graph Laplacians, Markov chains"
+---
+
+::: {.callout-warning}
+### Status
+Draft outline — each application will get a full worked example + Julia implementation.
+:::
+
+## 1. Least-squares regression
+
+Given $A \in \mathbb{R}^{m \times n}$ (predictors) and $y \in \mathbb{R}^m$ (responses), solve
+$$
+\min_{x} \|A x - y\|_2^2.
+$$
+Closed form via normal equations (Cholesky) or via QR. Julia:
+
+```julia
+x̂ = A \ y    # Julia picks QR (or Cholesky if A'A is PD)
+```
+
+## 2. Principal Component Analysis
+
+Centre the columns of $X$, compute the SVD $X = U \Sigma V^T$, project onto the first $k$ right-singular vectors.
+
+```julia
+X_centred = X .- mean(X; dims=1)
+F = svd(X_centred)
+scores = X_centred * F.V[:, 1:k]    # k-dim PC projection
+```
+
+## 3. Graph Laplacians
+
+For a graph with adjacency matrix $W$ and degree matrix $D$, the Laplacian is $L = D - W$. Spectrum tells you about connectivity, bottlenecks, spectral clustering.
+
+```julia
+using SparseArrays
+L = Diagonal(sum(W; dims=2)[:]) - W
+λ, V = eigen(Matrix(L))     # for small sparse graphs; use Arnoldi for large
+```
+
+## 4. Markov chains
+
+A stochastic matrix $P$ has a stationary distribution $\pi$ satisfying $\pi^T P = \pi^T$ — a left eigenvector with eigenvalue 1.
+
+```julia
+F = eigen(P')
+idx = argmax(real(F.values))
+π = real(F.vectors[:, idx]); π ./= sum(π)
+```
+
+## Next
+
+Return to [course home](../index.qmd) or start with [Lab 1 · Julia first contact](../labs/01-first-contact.qmd).

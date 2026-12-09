@@ -1,0 +1,10 @@
+/.quarto/
+/_site/
+/_freeze/
+*.ipynb_checkpoints/
+Manifest.toml
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

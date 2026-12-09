@@ -1,0 +1,38 @@
+---
+title: "3 · Linear maps and matrix representations"
+subtitle: "From the abstract map to the concrete matrix, and back"
+---
+
+::: {.callout-warning}
+### Status
+Draft outline — full content to follow.
+:::
+
+## The two viewpoints
+
+Linear algebra has two faces: the **abstract** view (linear maps between vector spaces) and the **concrete** view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.
+
+- Given a basis $\{e_1, \ldots, e_n\}$ for $V$ and $\{f_1, \ldots, f_m\}$ for $W$, a linear map $T : V \to W$ is represented by an $m \times n$ matrix $[T]$ whose $j$-th column is the coordinates of $T e_j$ in the $\{f_i\}$ basis.
+- Change of basis on $V$ multiplies $[T]$ on the right by an invertible $n \times n$ matrix. Change of basis on $W$ multiplies on the left by invertible $m \times m$.
+
+## Rank, image, kernel (quick definitions)
+
+- $\operatorname{Im}(T) = \{T v : v \in V\} \subseteq W$ is a subspace.
+- $\ker(T) = \{v \in V : T v = 0\} \subseteq V$ is a subspace.
+- **Rank–Nullity:** $\dim V = \dim \ker(T) + \dim \operatorname{Im}(T)$.
+
+In Julia:
+
+```julia
+A = [1 2 3; 2 4 6; 1 1 1]
+rank(A)              # numerical rank — not the same as symbolic rank
+nullspace(A)         # basis for ker(A) — numerical, via SVD
+```
+
+## Change of basis — worked example (to follow)
+
+A concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map's matrix is diagonal.
+
+## Next
+
+→ [Lecture 4 · Four canonical decompositions](04-decompositions.qmd)
