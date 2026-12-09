@@ -1,0 +1,13 @@
+[
+  {
+    "listing": "/index.html",
+    "items": [
+      "/lectures/01-why-julia.html",
+      "/lectures/02-vectors-matrices.html",
+      "/lectures/03-linear-maps.html",
+      "/lectures/04-decompositions.html",
+      "/lectures/05-applications.html",
+      "/labs/01-first-contact.html"
+    ]
+  }
+]
