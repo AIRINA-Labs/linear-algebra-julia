@@ -9,6 +9,52 @@ title: "Resources"
 - **Trefethen & Bau, *Numerical Linear Algebra***. The reference for conditioning, stability, iterative methods.
 - **Golub & Van Loan, *Matrix Computations***. The encyclopedia. Reach for it when a specialised decomposition isn't working.
 
+## Learning Julia — official starting points
+
+If Julia itself is new to you, these are the canonical free resources. Start with the manual, then branch into whichever format you learn best from.
+
+- **Julia manual — Getting started.** <https://docs.julialang.org/en/v1/manual/getting-started/>. The official guide; worth reading cover-to-cover for any serious user.
+- **Official Julia learning hub.** <https://julialang.org/learning/>. Curated collection of video courses, written tutorials, books, and Pluto notebooks maintained by JuliaLang.
+- **Exercism — Julia track.** <https://exercism.org/tracks/julia>. Learn by solving curated exercises with mentor feedback.
+- **ModernJuliaWorkflows.** <https://modernjuliaworkflows.github.io/>. Productive Julia development patterns; the second thing to read after the manual once the basics are comfortable.
+
+## MIT courses using Julia
+
+Three MIT courses are directly parallel to the material here. The `mitmath` organisation on GitHub hosts their Julia-specific course materials.
+
+- **18.S191 — Introduction to Computational Thinking** (Alan Edelman & David Sanders). Interactive course using Pluto notebooks; covers image processing, dynamical systems, ODE modelling, and applied linear algebra. Video playlist: <https://www.youtube.com/playlist?list=PLP8iPy9hna6T56GkMHEdSrjCCheNuEwI0>.
+- **18.06 / 18.C06 — Linear Algebra** (Gilbert Strang; Alan Edelman). The reference course. Julia-specific setup materials at the MIT math Julia repository.
+- **18.335 — Introduction to Numerical Methods** (Steven G. Johnson and others). Companion course on conditioning, stability, and iterative solvers.
+
+Materials for all of these — cheatsheets, intro presentations, the canonical `Tutorial.ipynb`, setup guides — live in the **MIT math Julia repository**: <https://github.com/mitmath/julia-mit>. The repository explicitly supports courses 18.06, 18.065, 18.303, 18.330, 18.335, 18.337, and 18.338.
+
+## Pluto.jl — interactive teaching notebooks
+
+- **Pluto.jl.** <https://plutojl.org/>. Reactive notebook environment designed for teaching: variables flow between cells and the display auto-updates. Install with `using Pluto; Pluto.run()`.
+- **Featured notebook gallery.** <https://featured.plutojl.org/>. Curated interactive demos; several — convolution filters, the Collatz conjecture, structure of language — are directly linear-algebra-flavoured.
+
+## Video courses (official JuliaLang YouTube channel)
+
+Several free, instructor-led Julia courses — all linked from the [learning hub](https://julialang.org/learning/).
+
+| Course | Instructor |
+|---|---|
+| [Julia for Nervous Beginners](https://www.youtube.com/playlist?list=PLP8iPy9hna6Qpx0MgGyElJ5qFlaIXYf1R) | Dr Henri Laurie |
+| [Julia for Data Science](https://www.youtube.com/playlist?list=PLP8iPy9hna6QuDTt11Xxonnfal91JhqjO) | Dr Huda Nassar |
+| [Intro to DataFrames.jl](https://www.youtube.com/playlist?list=PLP8iPy9hna6SGnG3FcHlYhdWWrZE7nNEx) | Bogumił Kamiński |
+| [Computational Modeling (COVID-19)](https://www.youtube.com/playlist?list=PLP8iPy9hna6Q58n470P1oo7WX1fNZxneG) | Alan Edelman & David Sanders |
+| [Decision Making Under Uncertainty](https://www.youtube.com/playlist?list=PLP8iPy9hna6QPqk4N8eBk0oXzLrLbOtTA) | Robert Moss |
+| [High Performance Computing in Julia](https://www.youtube.com/playlist?list=PLUAq6xQKFgGr39PiyrPk_C9dhBKvWcjUA) | Dr Jamie Mair |
+
+The HPC playlist in particular is a strong follow-on to this course once the single-core material feels comfortable.
+
+## Community and supplementary pointers
+
+- **Julia community hub.** <https://julialang.org/community/>.
+- **Discourse forum.** <https://discourse.julialang.org/>. The canonical Q&A venue; searchable, high signal-to-noise.
+- **Julia Slack.** Invite link at <https://julialang.org/slack/>.
+- **Julia_lang-Guide** (Mike Royal, CC BY 4.0). <https://github.com/mikeroyal/Julia_lang-Guide>. Community-maintained annotated directory of tools, libraries, and frameworks across the Julia ecosystem. It is a curated directory rather than original pedagogy — useful when you need to find a package for a specific purpose.
+
 ## Julia ecosystem for linear algebra
 
 | Package | What for |
