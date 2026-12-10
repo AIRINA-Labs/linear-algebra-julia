@@ -30,6 +30,8 @@ website:
       - text: "Labs"
         menu:
           - labs/01-first-contact.qmd
+      - text: "Exercises"
+        href: exercises.qmd
       - text: "Resources"
         href: resources.qmd
       - text: "About"
@@ -59,6 +61,8 @@ website:
       - section: "Labs"
         contents:
           - labs/01-first-contact.qmd
+      - text: "Exercises"
+        href: exercises.qmd
       - text: "Resources"
         href: resources.qmd
       - text: "About"

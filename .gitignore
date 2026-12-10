@@ -8,3 +8,5 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+**/*.quarto_ipynb

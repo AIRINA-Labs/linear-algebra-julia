@@ -51,3 +51,15 @@ Topics: vectors and matrices, linear maps and matrix representations, four canon
 ## Where this fits
 
 This is one course from the [AIRINA Labs catalogue](https://airina-labs.github.io/courses/). For the full list of 43 courses (academic + applied tracks, bilingual FR/EN), see the catalogue. The sister site for Topological Data Analysis is at <https://airina-labs.github.io/tda/>.
+
+## Take this course home
+
+::: {.download-panel}
+
+**Repository.** <https://github.com/AIRINA-Labs/linear-algebra-julia> — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.
+
+**Full archive (.zip).** [`linear-algebra-julia-main.zip`](https://github.com/AIRINA-Labs/linear-algebra-julia/archive/refs/heads/main.zip) — the complete course tree as a snapshot; read offline or fork locally.
+
+**Fix a bug / suggest a change.** Open an [issue](https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new), or click *Edit this page* in the top-right of any lecture to send a pull request.
+
+:::

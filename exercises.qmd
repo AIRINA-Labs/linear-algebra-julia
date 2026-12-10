@@ -1,0 +1,436 @@
+---
+title: "Exercises"
+subtitle: "A 12-item bank across the 5 lectures and the first-contact lab. Click *Random exercise* to draw one."
+author: "AIRINA Labs"
+date: last-modified
+---
+
+The exercises are graded **easy** / **medium** / **hard** and tagged by lecture. Solutions sit behind an expandable *Show solution* fold — try to write yours down first. Items marked **open** have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.
+
+::: {.exercise-controls}
+<button id="exercise-shuffle" class="btn btn-primary">🎲 Random exercise</button>
+<button id="exercise-show-all" class="btn btn-outline-secondary">Show all</button>
+<span id="exercise-count"></span>
+:::
+
+## The bank
+
+::: {.exercise-card}
+
+**Exercise 01** · *Lecture 1 — Why Julia · easy · conceptual*
+
+What is multiple dispatch in Julia, and why is it a good fit for scientific computing?
+
+<details>
+<summary>Show solution</summary>
+
+**Multiple dispatch.** Julia selects a function method based on the types of *all* arguments, not just the first. Methods of `f` can be defined for different type combinations; at a call site, Julia picks the most-specific method matching the actual argument types.
+
+```julia
+Base.:+(x::Int,     y::Int)
+Base.:+(x::Float64, y::Float64)
+Base.:+(x::Complex, y::Complex)
+*(A::Matrix, v::Vector)
+```
+
+Each call resolves to the right method; new types can be added without modifying `+`.
+
+**Fit for scientific computing.** Mathematical operations are inherently polymorphic — `*` means matrix multiplication, polynomial convolution, function composition, group action depending on types. Multiple dispatch lets you define a new type (sparse matrix, dual number for AD, GPU array) and *all* generic linear-algebra code works with it, because the library was written against abstract operations and dispatch picks the specialised implementation.
+
+**Contrast with single dispatch.** Python / C++ / Java methods belong to a class. For matrix-vector multiply you choose whose method it is (matrix's or vector's). The other type becomes a second-class citizen. Multi-dispatch treats the *combination* as the key, which is how mathematics actually works.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 02** · *Lecture 1 — Why Julia · medium · performance*
+
+Julia claims "C-like performance from Python-like syntax." Which compiler mechanism achieves this? Name one situation where Julia is *not* faster than Python.
+
+<details>
+<summary>Show solution</summary>
+
+**Mechanism: Just-in-time (JIT) compilation via LLVM, with specialisation per call site.** When Julia sees `f(x, y)` with concrete argument types, it compiles a specialised machine-code version of `f` for those types. The resulting code is often within a factor of 1-2 of hand-written C, because type information is known and loops don't need runtime dispatch.
+
+**Key implication.** Writing fast Julia requires the compiler to *infer* types. Code that's type-stable (the return type of every expression is deducible from its inputs) is fast; code that isn't (e.g., assigning different types to the same variable in a branch) falls back to slow dynamic dispatch.
+
+**Where Julia is not faster than Python:**
+1. **Code that is already in NumPy / SciPy C loops.** `A @ B` for large matrices calls BLAS from both languages at the same speed — the matmul kernel is C either way. Python's "slowness" comes from Python *loops*, not from NumPy *calls*.
+2. **Large one-off script startup.** Julia has a notorious time-to-first-plot problem: the compiler must warm up on each session. For a 10-second script, Python finishes first because Julia spent 5 seconds compiling. Julia 1.9+'s precompilation caches and system images fix most of this.
+3. **Code with heavy polymorphism and runtime-determined types.** When the compiler can't specialise, Julia falls back to C-style dynamic dispatch and is no faster than interpreted Python.
+
+**Rule of thumb.** Julia wins by orders of magnitude on *tight inner loops that would be slow in pure Python but are too custom to vectorise in NumPy.* Monte Carlo simulations, custom ODE solvers, cellular automata, agent-based models — Julia's natural habitat.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 03** · *Lecture 2 — Vectors and matrices · easy · layout*
+
+Julia stores matrices in column-major order. Why does this matter for loop performance?
+
+<details>
+<summary>Show solution</summary>
+
+**Column-major.** `A[i, j]` and `A[i+1, j]` are stored in adjacent memory cells; `A[i, j]` and `A[i, j+1]` are stored $m$ cells apart (where $m$ is the number of rows).
+
+**Why it matters.** Modern CPUs fetch memory in cache lines (~64 bytes = 8 doubles). Accessing consecutive memory is dramatically faster than strided access. Loop ordering determines whether you walk column-wise (cache-friendly) or row-wise (cache-unfriendly).
+
+**Idiomatic Julia:**
+```julia
+for j in 1:n       # outer loop over columns
+    for i in 1:m   # inner loop over rows
+        A[i, j] = ...
+    end
+end
+```
+Walks memory in order. The *same* code in row-major NumPy would be slow for the same reasons.
+
+**Common bug.** Translating code between languages without swapping loop order. A matmul loop `for i, for j, for k: C[i,j] += A[i,k] * B[k,j]` is OK in row-major C/NumPy but cache-unfriendly in Julia. Idiomatic Julia reorders to `for j, for k, for i` for the same operation.
+
+**Rule.** When writing a nested loop over a matrix, make the innermost loop iterate over the first index. The compiler can sometimes vectorise it; cache locality is almost always better.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 04** · *Lecture 2 — Vectors and matrices · easy · broadcasting*
+
+Explain Julia's broadcasting (dot syntax). Give an example of a non-obvious benefit.
+
+<details>
+<summary>Show solution</summary>
+
+**Dot syntax.** Prepending `.` to a function or operator applies it element-wise. `A .* B` is element-wise multiplication (Hadamard); `sin.(x)` applies `sin` element-wise to vector `x`.
+
+**Fusion.** Multiple dotted operations in a single expression are **fused into one loop** by the compiler. `y .= 2 .* sin.(x) .+ 1` becomes:
+```julia
+for i in eachindex(y)
+    y[i] = 2 * sin(x[i]) + 1
+end
+```
+No intermediate temporary arrays — NumPy would allocate one per operation. For a chain of 10 element-wise ops on a large vector, Julia uses $n$ FLOPs and $n$ memory stores; NumPy uses $10n$ stores (one per temporary).
+
+**Benefit.** Fusion is why Julia can be faster than NumPy on vectorised expressions without any custom loop writing — the dotted expression already gives you the fused loop.
+
+**Non-obvious extra.** `.=` (dotted assignment) writes into existing memory; `=` would allocate a new array. For performance-critical code, preallocate output arrays and use `.=`:
+```julia
+y = similar(x)
+y .= f.(x)
+# vs
+y = f.(x)  # allocates a new array each time
+```
+
+**Gotcha.** Partial dotting breaks fusion. `A .* sin(x)` (undotted `sin`) breaks the fusion chain. Dot everything you want fused.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 05** · *Lecture 3 — Linear maps · medium · theorem*
+
+State the rank-nullity theorem for a linear map $T : \mathbb{R}^n \to \mathbb{R}^m$. Give the dimensions of the four fundamental subspaces of the associated matrix.
+
+<details>
+<summary>Show solution</summary>
+
+**Rank-nullity.** For a linear map $T : V \to W$ with $\dim V = n$:
+$$
+\dim \ker T + \dim \operatorname{im} T = n.
+$$
+Equivalently, for a matrix $A \in \mathbb{R}^{m \times n}$: $\text{nullity}(A) + \text{rank}(A) = n$.
+
+**Four fundamental subspaces** of $A \in \mathbb{R}^{m \times n}$ with rank $r$:
+
+| Subspace | Lives in | Dimension |
+|---|---|---|
+| $\text{col}(A)$ (column space / range) | $\mathbb{R}^m$ | $r$ |
+| $\ker(A^\top)$ (left nullspace) | $\mathbb{R}^m$ | $m - r$ |
+| $\text{row}(A) = \text{col}(A^\top)$ | $\mathbb{R}^n$ | $r$ |
+| $\ker(A)$ (nullspace) | $\mathbb{R}^n$ | $n - r$ |
+
+**Orthogonality relations.** $\ker(A) \perp \text{row}(A)$ (both in $\mathbb{R}^n$, they fill it); $\ker(A^\top) \perp \text{col}(A)$ (both in $\mathbb{R}^m$, they fill it). Strang's "four-subspace diagram" captures this geometry.
+
+**Why it matters for ML.** The rank of a feature matrix determines how many directions it spans; nullity tells you how many distinct inputs map to the same features (feature degeneracy); the column space is what the model can actually reach as a prediction.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 06** · *Lecture 3 — Linear maps · medium · computation*
+
+Compute the rank of the matrix $A = \begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 1 & 1 \end{pmatrix}$ and give bases for its column space and nullspace.
+
+<details>
+<summary>Show solution</summary>
+
+Row-reduce $A$:
+$$
+\begin{pmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 1 & 1 \end{pmatrix} \xrightarrow{R_2 \to R_2 - 2R_1,\ R_3 \to R_3 - R_1} \begin{pmatrix} 1 & 2 & 3 \\ 0 & 0 & 0 \\ 0 & -1 & -2 \end{pmatrix} \xrightarrow{R_2 \leftrightarrow R_3,\ R_2 \to -R_2} \begin{pmatrix} 1 & 2 & 3 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{pmatrix}.
+$$
+
+**Rank = 2** (two non-zero pivots). **Nullity = $3 - 2 = 1$**.
+
+**Column space basis** (columns of $A$ corresponding to pivot positions — columns 1 and 2):
+$$
+\text{col}(A) = \text{span}\!\left\{ \begin{pmatrix} 1 \\ 2 \\ 1 \end{pmatrix}, \begin{pmatrix} 2 \\ 4 \\ 1 \end{pmatrix} \right\}.
+$$
+
+**Nullspace basis.** From the RREF the free variable is $x_3 = t$. Back-substitution: $x_2 + 2x_3 = 0 \Rightarrow x_2 = -2t$; $x_1 + 2x_2 + 3x_3 = 0 \Rightarrow x_1 = 4t - 3t = t$. So
+$$
+\ker(A) = \text{span}\!\left\{ \begin{pmatrix} 1 \\ -2 \\ 1 \end{pmatrix} \right\}.
+$$
+
+**Verify in Julia:**
+```julia
+A = [1 2 3; 2 4 6; 1 1 1]
+rank(A)        # 2
+nullspace(A)   # column of a unit vector in the direction [1, -2, 1]
+```
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 07** · *Lecture 4 — Decompositions · medium · choice*
+
+Compare the LU, QR, and SVD decompositions of a matrix. For each, state one standard use case.
+
+<details>
+<summary>Show solution</summary>
+
+| Decomposition | Form | Complexity | Use case |
+|---|---|---|---|
+| **LU** (with partial pivoting) | $PA = LU$, $L$ lower-triangular, $U$ upper-triangular | $O(n^3)$ | Solving $Ax = b$ for square $A$; fastest when the same $A$ is used with multiple $b$'s |
+| **QR** | $A = QR$, $Q$ orthogonal, $R$ upper-triangular | $O(mn^2)$ for $m \times n$ | Least squares $\min \|Ax - b\|^2$; more stable than normal equations for ill-conditioned $A$ |
+| **SVD** | $A = U\Sigma V^\top$, $U, V$ orthogonal, $\Sigma$ diagonal $\ge 0$ | $O(mn^2 + n^3)$ | Everything: rank, condition number, pseudoinverse, PCA, low-rank approximation, robust least squares |
+
+**Picking one.**
+- Dense square non-singular $A$, solve $Ax = b$: **LU**. Fastest.
+- Overdetermined least squares, well-conditioned: **QR** via `A \ b` in Julia (which chooses LU vs QR based on shape).
+- Ill-conditioned $A$, rank-deficient, PCA, or you need the condition number: **SVD**.
+- Symmetric positive-definite: **Cholesky** ($A = LL^\top$) — half the cost of LU. Key for Gaussian-posterior covariance inversions.
+
+**Practical note.** `A \ b` in Julia (same as `linsolve` in Python) *automatically* chooses the right decomposition based on $A$'s type and shape. Don't hand-pick unless you need something specific — the built-in heuristic is usually correct.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 08** · *Lecture 4 — Decompositions · hard · stability*
+
+For solving a least-squares problem $\min \|Ax - b\|^2$ with $A \in \mathbb{R}^{m \times n}$, we can use either the **normal equations** $A^\top A x = A^\top b$ (Cholesky-solve) or the **QR decomposition** $A = QR$ then solve $Rx = Q^\top b$. The QR approach is more numerically stable. Explain why.
+
+<details>
+<summary>Show solution</summary>
+
+**Setup.** Let $\kappa(A)$ be the condition number of $A$ (ratio of largest to smallest singular value).
+
+**Normal equations.** Forming $A^\top A$ squares the condition number: $\kappa(A^\top A) = \kappa(A)^2$. If $\kappa(A) \approx 10^8$ (moderate ill-conditioning), $A^\top A$ has condition $10^{16}$ — at the edge of double-precision representability. The Cholesky factorisation of $A^\top A$ is still numerically defined, but small perturbations in $A^\top b$ get amplified by $10^{16}$ in the solution.
+
+**QR approach.** Forms $A = QR$ directly. The $Q$ part is orthogonal, so it doesn't amplify errors. The upper-triangular $R$ has the same singular values as $A$ (in absolute value), so $\kappa(R) = \kappa(A)$ — *not squared*. Back-substitution to solve $Rx = Q^\top b$ costs $O(n^2)$ and preserves $\kappa(A)$-level accuracy.
+
+**Concrete.** If $\kappa(A) = 10^4$ and double precision has $\sim 10^{-16}$ accuracy:
+- Normal equations: solution accurate to $\sim 10^{-16} \cdot 10^8 = 10^{-8}$.
+- QR: solution accurate to $\sim 10^{-16} \cdot 10^4 = 10^{-12}$.
+
+Four orders of magnitude of precision just from using QR.
+
+**When normal equations are acceptable.** Small $n$ (so the $O(n^3)$ Cholesky is fast and the solution needs few digits of accuracy), well-conditioned $A$, memory constraints that forbid holding $Q$. In the modern world with LAPACK, `A \ b` in Julia or `scipy.linalg.lstsq` default to QR or SVD precisely because the stability win is overwhelming.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 09** · *Lecture 4 — Decompositions · medium · svd-vs-eigen*
+
+For a symmetric positive-definite matrix $A$, the SVD and eigendecomposition coincide. What happens when $A$ is general? When would you reach for SVD rather than eigendecomposition?
+
+<details>
+<summary>Show solution</summary>
+
+**SPD case coincidence.** If $A$ is symmetric positive-definite, $A = Q\Lambda Q^\top$ (eigendecomposition) with $\Lambda$ diagonal of positive eigenvalues. The SVD is $A = U\Sigma V^\top = Q\Lambda Q^\top$ with $U = V = Q$ and $\Sigma = \Lambda$. Same thing.
+
+**General case.** For non-symmetric $A$ (or non-square), eigendecomposition and SVD differ:
+- Eigendecomposition: $A = P \Lambda P^{-1}$ with $\Lambda$ containing eigenvalues (possibly complex); exists only if $A$ is diagonalisable; $P$ is *not* orthogonal in general.
+- SVD: $A = U \Sigma V^\top$ with $U, V$ orthogonal and $\Sigma \ge 0$ diagonal; exists for *any* matrix including non-square, singular, complex, rank-deficient.
+
+**Reach for SVD when:**
+1. $A$ is non-square or rank-deficient (eigendecomposition not even defined).
+2. You need numerical rank (count singular values above a threshold; eigenvalue magnitudes can lie about rank for non-normal matrices).
+3. You need the condition number $\kappa(A) = \sigma_{\max}/\sigma_{\min}$ — defined only for SVD.
+4. You want low-rank approximation (truncate to top-$k$ singular values; Eckart-Young-Mirsky says this is optimal in Frobenius and 2-norm).
+5. You're doing PCA — PCA is SVD of mean-centered data.
+6. You need the pseudoinverse: $A^+ = V\Sigma^+ U^\top$.
+
+**Reach for eigendecomposition when:**
+1. $A$ is small, symmetric, and you need the eigenvalues as such (physical interpretation: eigenfrequencies, principal moments).
+2. You're doing spectral clustering / graph Laplacian analysis where eigenvectors are the primary object.
+3. Power iteration for the dominant eigenvalue of a large sparse matrix.
+
+**Default.** For general matrices, SVD is safer; for symmetric positive-definite matrices, either works and eigendecomposition is slightly cheaper.
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 10** · *Lecture 5 — Applications · medium · lsq*
+
+Derive the least-squares solution via QR: given $A = QR$ (thin QR with $R$ square), solve $\min \|Ax - b\|^2$.
+
+<details>
+<summary>Show solution</summary>
+
+**Setup.** $A \in \mathbb{R}^{m \times n}$, $m \ge n$, $A = QR$ with $Q \in \mathbb{R}^{m \times n}$ having orthonormal columns ($Q^\top Q = I$) and $R \in \mathbb{R}^{n \times n}$ upper-triangular.
+
+**Minimise.** $\|Ax - b\|^2 = \|QRx - b\|^2$. Split $b$ into components in $\text{col}(Q)$ and perpendicular:
+$$
+b = QQ^\top b + (I - QQ^\top) b.
+$$
+The second term is orthogonal to $\text{col}(A) = \text{col}(Q)$, so it's orthogonal to every $Ax$. Pythagoras:
+$$
+\|Ax - b\|^2 = \|QRx - QQ^\top b\|^2 + \|(I - QQ^\top) b\|^2 = \|Q(Rx - Q^\top b)\|^2 + \text{const} = \|Rx - Q^\top b\|^2 + \text{const},
+$$
+using $\|Qy\|^2 = y^\top Q^\top Q y = \|y\|^2$ because $Q$ has orthonormal columns.
+
+**Minimise over $x$.** The first term is zero if $Rx = Q^\top b$. Since $R$ is upper-triangular and (assuming full-rank $A$) non-singular, back-substitute:
+$$
+\boxed{x^* = R^{-1} Q^\top b.}
+$$
+
+**In Julia:**
+```julia
+Q, R = qr(A)
+x = R \ (Matrix(Q)' * b)
+# or just:
+x = A \ b   # Julia dispatches to QR for tall A automatically
+```
+
+**Why this is the stable path.** Avoids forming $A^\top A$; condition number stays at $\kappa(A)$ rather than squaring to $\kappa(A)^2$ (see Exercise 8).
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 11** · *Lecture 5 — Applications · medium · pca*
+
+Derive PCA via SVD. Given a centered data matrix $X \in \mathbb{R}^{n \times d}$ (rows = samples, columns = features, column means zero), what are the principal components, and how are they computed from $\text{SVD}(X)$?
+
+<details>
+<summary>Show solution</summary>
+
+**Setup.** $X$ is $n \times d$ with column means zero. The sample covariance matrix is $C = \frac{1}{n-1} X^\top X$. PCA diagonalises $C$:
+$$
+C = V \Lambda V^\top,
+$$
+with $V$ orthogonal (columns = principal component directions) and $\Lambda$ diagonal of variances.
+
+**Via SVD of $X$.** $X = U \Sigma V^\top$. Then
+$$
+X^\top X = V \Sigma^\top U^\top U \Sigma V^\top = V \Sigma^2 V^\top,
+$$
+so $C = V (\Sigma^2 / (n-1)) V^\top$.
+
+**Reading off.**
+- **Principal component directions (loadings):** columns of $V$. The $k$-th PC direction is $V_{:, k}$.
+- **Variances explained by each PC:** $\lambda_k = \sigma_k^2 / (n-1)$.
+- **Scores (data in the PC coordinates):** $XV = U\Sigma V^\top V = U\Sigma$. The $i$-th row of $U\Sigma$ is the $i$-th sample in PC coordinates.
+- **Dimensionality reduction to $k$ components:** keep columns $1, \ldots, k$ of $V$; reconstruct $\hat X = U_{:k} \Sigma_{:k, :k} V_{:k}^\top$. This is the optimal rank-$k$ Frobenius approximation (Eckart–Young).
+
+**Why SVD rather than eigen of $C$.**
+1. $C = X^\top X / (n-1)$ squares the condition number of $X$; SVD works directly on $X$ and is more stable.
+2. Memory: forming $d \times d$ covariance matrix is expensive when $d$ is large. SVD of $X$ needs only $O(nd)$ working space (using `svd` partial algorithms for rank-$k$).
+3. Interpretability: `U` gives you the "scores" directly, no extra matmul needed.
+
+**Julia:**
+```julia
+X_centered = X .- mean(X, dims=1)
+U, S, V = svd(X_centered)
+scores = U * Diagonal(S)
+loadings = V
+variance_explained = S .^ 2 ./ (size(X, 1) - 1)
+```
+
+</details>
+:::
+
+::: {.exercise-card}
+
+**Exercise 12** · *Lab 1 — First contact · easy · dispatch*
+
+In the first-contact lab, you write a function `norm2(v) = sqrt(sum(abs2, v))`. It works for `Vector{Float64}` but fails on `Vector{Int}` with a confusing error. Why, and how do you fix it?
+
+<details>
+<summary>Show solution</summary>
+
+**Why it fails.** `sum(abs2, v)` applied to a `Vector{Int}` returns an `Int`. Then `sqrt(Int)` works for non-negative integers in Julia 1.0+, but older Julia or some versions of `Base.sqrt(Int)` were ambiguous and raised a method error. Even in modern Julia, computing `sqrt` of a large integer can overflow `Int64` before promotion if the sum is big.
+
+**Fix 1 — promote explicitly:**
+```julia
+norm2(v) = sqrt(float(sum(abs2, v)))
+```
+Promote the integer sum to a `Float64` before taking `sqrt`.
+
+**Fix 2 — generic numeric:**
+```julia
+norm2(v::AbstractVector{T}) where {T <: Number} = sqrt(sum(abs2, v))
+```
+This is typed but still has the integer-sqrt issue; you'd need to combine with float promotion.
+
+**Idiomatic fix — type-generic initialisation:**
+```julia
+function norm2(v::AbstractVector{T}) where {T}
+    s = zero(float(T))
+    for vi in v
+        s += abs2(float(vi))
+    end
+    sqrt(s)
+end
+```
+Converts each element to its float equivalent (`Float64` for `Int`, `BigFloat` for `BigInt`). Type-stable; the compiler knows the return type regardless of input element type.
+
+**Bigger lesson.** Julia's type promotion is aggressive and usually invisible, but when it isn't invisible, the error messages are more informative if you anticipate what types flow through your function. Use `@code_warntype norm2(v)` to inspect type stability — if you see `Any` or `Union{Int, Float64}` in the output, there's a subtle promotion happening that will hurt performance *and* can cause method errors.
+
+</details>
+:::
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = Array.from(document.querySelectorAll('.exercise-card'));
+  const shuffleBtn = document.getElementById('exercise-shuffle');
+  const showAllBtn = document.getElementById('exercise-show-all');
+  const counter = document.getElementById('exercise-count');
+  let lastIdx = -1;
+
+  function showAll() {
+    cards.forEach(c => c.style.display = '');
+    counter.textContent = `Showing all ${cards.length}`;
+  }
+  function showRandom() {
+    if (cards.length === 0) return;
+    let idx;
+    do { idx = Math.floor(Math.random() * cards.length); }
+    while (cards.length > 1 && idx === lastIdx);
+    lastIdx = idx;
+    cards.forEach((c, i) => c.style.display = (i === idx) ? '' : 'none');
+    counter.textContent = `Exercise ${idx + 1} of ${cards.length}`;
+    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  shuffleBtn.addEventListener('click', showRandom);
+  showAllBtn.addEventListener('click', showAll);
+  showAll();
+});
+</script>
+
+Return to the [course home](index.qmd).
