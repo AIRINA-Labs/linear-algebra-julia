@@ -60,505 +60,13 @@
     ]
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About this course",
-    "section": "",
-    "text": "This is an undergraduate-to-graduate course on applied linear algebra, delivered open-access by AIRINA Labs and taught in Julia. It assumes real-analysis-calibre mathematical maturity but no prior linear algebra.",
+    "objectID": "index.html#take-this-course-home",
+    "href": "index.html#take-this-course-home",
+    "title": "Applied Linear Algebra with Julia",
+    "section": "Take this course home",
+    "text": "Take this course home\n\nRepository. https://github.com/AIRINA-Labs/linear-algebra-julia — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.\nFull archive (.zip). linear-algebra-julia-main.zip — the complete course tree as a snapshot; read offline or fork locally.\nFix a bug / suggest a change. Open an issue, or click Edit this page in the top-right of any lecture to send a pull request.",
     "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#scope-and-audience",
-    "href": "about.html#scope-and-audience",
-    "title": "About this course",
-    "section": "",
-    "text": "This is an undergraduate-to-graduate course on applied linear algebra, delivered open-access by AIRINA Labs and taught in Julia. It assumes real-analysis-calibre mathematical maturity but no prior linear algebra.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#prerequisites",
-    "href": "about.html#prerequisites",
-    "title": "About this course",
-    "section": "Prerequisites",
-    "text": "Prerequisites\n\n\n\n\n\n\n\nTopic\nLevel needed\n\n\n\n\nMathematical maturity\nComfort with proofs, definitions, abstraction\n\n\nProgramming\nAny language — syntax is learnable in a weekend\n\n\nPrior linear algebra\nNot required — this course starts from scratch",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#why-julia-and-not-python-or-matlab",
-    "href": "about.html#why-julia-and-not-python-or-matlab",
-    "title": "About this course",
-    "section": "Why Julia (and not Python or MATLAB)",
-    "text": "Why Julia (and not Python or MATLAB)\n\nSpeed. Compiled, within a factor of 1–2 of C for numerical code. No numpy as a layer between you and performance.\nNotation. A*x, A \\ b, A', tr(A), eigvals(A) — Julia syntax reads like the math on the page.\nMultiple dispatch. Linear algebra is dispatched on matrix type (Symmetric, Diagonal, Tridiagonal, SparseMatrixCSC, …) — the compiler picks the right algorithm automatically.\nOpen source. No MATLAB licence; no Python-C boundary.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#software-setup",
-    "href": "about.html#software-setup",
-    "title": "About this course",
-    "section": "Software setup",
-    "text": "Software setup\n# Install Julia 1.10+ from https://julialang.org/downloads/\n# Then launch the REPL and install packages:\nimport Pkg\nPkg.add([\"LinearAlgebra\", \"Statistics\", \"Plots\", \"DataFrames\", \"CSV\", \"BenchmarkTools\"])\nA Project.toml with pinned versions will be added once the lab notebooks stabilise.",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#licence",
-    "href": "about.html#licence",
-    "title": "About this course",
-    "section": "Licence",
-    "text": "Licence\n\nContent: CC BY 4.0\nCode: MIT",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#citation",
-    "href": "about.html#citation",
-    "title": "About this course",
-    "section": "Citation",
-    "text": "Citation\n@misc{airina2026lajulia,\n  title        = {Applied Linear Algebra with Julia},\n  author       = {{AIRINA Labs}},\n  year         = {2026},\n  howpublished = {\\url{https://airina-labs.github.io/linear-algebra-julia/}},\n  note         = {Open-access course site}\n}",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "about.html#related",
-    "href": "about.html#related",
-    "title": "About this course",
-    "section": "Related",
-    "text": "Related\n\nFull AIRINA Labs catalogue — 43 courses\nTDA course site — sister site, same scaffold\nLinear Algebra PDF notes (FR + EN) — self-contained textbook companion",
-    "crumbs": [
-      "Overview",
-      "About"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html",
-    "href": "lectures/02-vectors-matrices.html",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "",
-    "text": "Vector{T} in Julia is Array{T, 1} — a 1-D array. Mathematically, we treat it as a column vector. Row vectors are obtained via adjoint: v' gives an Adjoint{T, Vector{T}} which behaves like a 1 × n matrix.\nv = [1.0, 2.0, 3.0]       # 3-element Vector{Float64} (column)\nv'                         # 1×3 Adjoint (row)\nv' * v                     # scalar: ‖v‖²\nv * v'                     # 3×3 outer product (rank-1)",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#vectors-are-columns-by-default",
-    "href": "lectures/02-vectors-matrices.html#vectors-are-columns-by-default",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "",
-    "text": "Vector{T} in Julia is Array{T, 1} — a 1-D array. Mathematically, we treat it as a column vector. Row vectors are obtained via adjoint: v' gives an Adjoint{T, Vector{T}} which behaves like a 1 × n matrix.\nv = [1.0, 2.0, 3.0]       # 3-element Vector{Float64} (column)\nv'                         # 1×3 Adjoint (row)\nv' * v                     # scalar: ‖v‖²\nv * v'                     # 3×3 outer product (rank-1)",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#matrices",
-    "href": "lectures/02-vectors-matrices.html#matrices",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "Matrices",
-    "text": "Matrices\nMatrix{T} is Array{T, 2}.\nA = [1 2 3; 4 5 6; 7 8 10]   # 3×3 Matrix{Int}\nsize(A)                       # (3, 3)\nA[2, :]                       # second row (as Vector)\nA[:, 2]                       # second column (as Vector)\nA[2:3, 1:2]                   # 2×2 submatrix\nConstruction helpers:\nzeros(3, 4)          # 3×4 of 0.0\nones(2, 2)           # 2×2 of 1.0\nI(5)                 # 5×5 identity (from LinearAlgebra)\ndiagm([1, 2, 3])     # 3×3 diagonal matrix with specified diagonal\nrand(3, 3)           # Uniform [0, 1)\nrandn(3, 3)          # Standard normal",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#three-ways-to-multiply",
-    "href": "lectures/02-vectors-matrices.html#three-ways-to-multiply",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "Three ways to multiply",
-    "text": "Three ways to multiply\nA * B    # matrix multiplication (requires size(A, 2) == size(B, 1))\nA .* B   # element-wise (Hadamard) — requires matching shapes\nkron(A, B)   # Kronecker product\nThe dot is the “broadcast” operator. It extends element-wise to any function: sin.(A), exp.(A), (a, b) -&gt; a + b.(A, B).",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#the-standard-library",
-    "href": "lectures/02-vectors-matrices.html#the-standard-library",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "The standard library",
-    "text": "The standard library\nusing LinearAlgebra brings in the canonical functions:\nusing LinearAlgebra\n\ntr(A)             # trace\ndet(A)            # determinant (avoid for large A — use logabsdet or cond)\ninv(A)            # inverse — rarely what you want; prefer A \\ b\nrank(A)           # numerical rank\nnorm(v)           # ‖v‖₂ by default; norm(v, 1), norm(v, Inf) etc.\ndot(u, v)         # inner product\ncross(u, v)       # cross product (3D only)\nAnd the specialised types:\nSymmetric(A)          # treat A as symmetric — triggers specialised algorithms\nHermitian(A)          # complex analogue\nDiagonal([1, 2, 3])   # 3×3 diagonal matrix, stored as 3-vector\nUpperTriangular(A)\nLowerTriangular(A)\nTridiagonal(A)\nSymTridiagonal(A)",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#pitfalls",
-    "href": "lectures/02-vectors-matrices.html#pitfalls",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "Pitfalls",
-    "text": "Pitfalls\n\nViews vs copies. A[2:3, :] creates a new array. For a view (no copy), use @view A[2:3, :] or view(A, 2:3, :).\nBroadcasting arithmetic is not matrix arithmetic. A .* B is Hadamard, not matmul. Easy to confuse.\nMutation is explicit. Functions ending in ! (like mul!) mutate their first argument; otherwise they return a new array.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/02-vectors-matrices.html#next",
-    "href": "lectures/02-vectors-matrices.html#next",
-    "title": "2 · Vectors and matrices in Julia",
-    "section": "Next",
-    "text": "Next\n→ Lecture 3 · Linear maps and matrix representations · or try Lab 1 · Julia first contact",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "2 · Vectors and matrices in Julia"
-    ]
-  },
-  {
-    "objectID": "lectures/03-linear-maps.html",
-    "href": "lectures/03-linear-maps.html",
-    "title": "3 · Linear maps and matrix representations",
-    "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — full content to follow.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "3 · Linear maps and matrix representations"
-    ]
-  },
-  {
-    "objectID": "lectures/03-linear-maps.html#the-two-viewpoints",
-    "href": "lectures/03-linear-maps.html#the-two-viewpoints",
-    "title": "3 · Linear maps and matrix representations",
-    "section": "The two viewpoints",
-    "text": "The two viewpoints\nLinear algebra has two faces: the abstract view (linear maps between vector spaces) and the concrete view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.\n\nGiven a basis \\{e_1, \\ldots, e_n\\} for V and \\{f_1, \\ldots, f_m\\} for W, a linear map T : V \\to W is represented by an m \\times n matrix [T] whose j-th column is the coordinates of T e_j in the \\{f_i\\} basis.\nChange of basis on V multiplies [T] on the right by an invertible n \\times n matrix. Change of basis on W multiplies on the left by invertible m \\times m.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "3 · Linear maps and matrix representations"
-    ]
-  },
-  {
-    "objectID": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
-    "href": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
-    "title": "3 · Linear maps and matrix representations",
-    "section": "Rank, image, kernel (quick definitions)",
-    "text": "Rank, image, kernel (quick definitions)\n\n\\operatorname{Im}(T) = \\{T v : v \\in V\\} \\subseteq W is a subspace.\n\\ker(T) = \\{v \\in V : T v = 0\\} \\subseteq V is a subspace.\nRank–Nullity: \\dim V = \\dim \\ker(T) + \\dim \\operatorname{Im}(T).\n\nIn Julia:\nA = [1 2 3; 2 4 6; 1 1 1]\nrank(A)              # numerical rank — not the same as symbolic rank\nnullspace(A)         # basis for ker(A) — numerical, via SVD",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "3 · Linear maps and matrix representations"
-    ]
-  },
-  {
-    "objectID": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
-    "href": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
-    "title": "3 · Linear maps and matrix representations",
-    "section": "Change of basis — worked example (to follow)",
-    "text": "Change of basis — worked example (to follow)\nA concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map’s matrix is diagonal.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "3 · Linear maps and matrix representations"
-    ]
-  },
-  {
-    "objectID": "lectures/03-linear-maps.html#next",
-    "href": "lectures/03-linear-maps.html#next",
-    "title": "3 · Linear maps and matrix representations",
-    "section": "Next",
-    "text": "Next\n→ Lecture 4 · Four canonical decompositions",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "3 · Linear maps and matrix representations"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html",
-    "href": "lectures/05-applications.html",
-    "title": "5 · Applications",
-    "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — each application will get a full worked example + Julia implementation.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html#least-squares-regression",
-    "href": "lectures/05-applications.html#least-squares-regression",
-    "title": "5 · Applications",
-    "section": "1. Least-squares regression",
-    "text": "1. Least-squares regression\nGiven A \\in \\mathbb{R}^{m \\times n} (predictors) and y \\in \\mathbb{R}^m (responses), solve \n\\min_{x} \\|A x - y\\|_2^2.\n Closed form via normal equations (Cholesky) or via QR. Julia:\nx̂ = A \\ y    # Julia picks QR (or Cholesky if A'A is PD)",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html#principal-component-analysis",
-    "href": "lectures/05-applications.html#principal-component-analysis",
-    "title": "5 · Applications",
-    "section": "2. Principal Component Analysis",
-    "text": "2. Principal Component Analysis\nCentre the columns of X, compute the SVD X = U \\Sigma V^T, project onto the first k right-singular vectors.\nX_centred = X .- mean(X; dims=1)\nF = svd(X_centred)\nscores = X_centred * F.V[:, 1:k]    # k-dim PC projection",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html#graph-laplacians",
-    "href": "lectures/05-applications.html#graph-laplacians",
-    "title": "5 · Applications",
-    "section": "3. Graph Laplacians",
-    "text": "3. Graph Laplacians\nFor a graph with adjacency matrix W and degree matrix D, the Laplacian is L = D - W. Spectrum tells you about connectivity, bottlenecks, spectral clustering.\nusing SparseArrays\nL = Diagonal(sum(W; dims=2)[:]) - W\nλ, V = eigen(Matrix(L))     # for small sparse graphs; use Arnoldi for large",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html#markov-chains",
-    "href": "lectures/05-applications.html#markov-chains",
-    "title": "5 · Applications",
-    "section": "4. Markov chains",
-    "text": "4. Markov chains\nA stochastic matrix P has a stationary distribution \\pi satisfying \\pi^T P = \\pi^T — a left eigenvector with eigenvalue 1.\nF = eigen(P')\nidx = argmax(real(F.values))\nπ = real(F.vectors[:, idx]); π ./= sum(π)",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/05-applications.html#next",
-    "href": "lectures/05-applications.html#next",
-    "title": "5 · Applications",
-    "section": "Next",
-    "text": "Next\nReturn to course home or start with Lab 1 · Julia first contact.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "5 · Applications"
-    ]
-  },
-  {
-    "objectID": "lectures/01-why-julia.html",
-    "href": "lectures/01-why-julia.html",
-    "title": "1 · Why Julia, for linear algebra?",
-    "section": "",
-    "text": "Julia’s notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:\n\nJuliaPython / NumPyMATLAB\n\n\nx = A \\ b\n\n\nx, *_ = np.linalg.lstsq(A, b, rcond=None)\n\n\nx = A \\ b;   % same as Julia, actually\n\n\n\nTranspose is A'. Element-wise multiplication is A .* B. Matrix multiplication is A * B. The multiplication asterisk doesn’t dual-meaning as string concatenation or list repetition. When you write x'*A*x, you mean the quadratic form — the compiler knows it.\n\n\n\nJulia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The BenchmarkTools.jl package lets you measure this directly:\nusing BenchmarkTools, LinearAlgebra\n\nn = 1000\nA = randn(n, n); b = randn(n)\n\n@btime $A \\ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath\nYou can port the inner loop of an iterative solver to native Julia without “dropping to C”. That matters when your algorithm isn’t in the standard libraries yet.\n\n\n\nLinearAlgebra.jl ships with specialised types — Symmetric, Hermitian, Diagonal, Tridiagonal, UpperTriangular, SparseMatrixCSC — and the operators are dispatched on type. If A isa Symmetric, then A \\ b calls a Bunch–Kaufman solver, not LU-with-pivot. You don’t call the right function; you create the right type. The compiler picks the right algorithm.\nusing LinearAlgebra, SparseArrays\n\nA = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)\nb = randn(1000)\n\nx = A \\ b    # dispatches to sparse LU — you didn't ask for it",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · Why Julia, for linear algebra?"
-    ]
-  },
-  {
-    "objectID": "lectures/01-why-julia.html#three-reasons-that-outweigh-the-rest",
-    "href": "lectures/01-why-julia.html#three-reasons-that-outweigh-the-rest",
-    "title": "1 · Why Julia, for linear algebra?",
-    "section": "",
-    "text": "Julia’s notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:\n\nJuliaPython / NumPyMATLAB\n\n\nx = A \\ b\n\n\nx, *_ = np.linalg.lstsq(A, b, rcond=None)\n\n\nx = A \\ b;   % same as Julia, actually\n\n\n\nTranspose is A'. Element-wise multiplication is A .* B. Matrix multiplication is A * B. The multiplication asterisk doesn’t dual-meaning as string concatenation or list repetition. When you write x'*A*x, you mean the quadratic form — the compiler knows it.\n\n\n\nJulia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The BenchmarkTools.jl package lets you measure this directly:\nusing BenchmarkTools, LinearAlgebra\n\nn = 1000\nA = randn(n, n); b = randn(n)\n\n@btime $A \\ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath\nYou can port the inner loop of an iterative solver to native Julia without “dropping to C”. That matters when your algorithm isn’t in the standard libraries yet.\n\n\n\nLinearAlgebra.jl ships with specialised types — Symmetric, Hermitian, Diagonal, Tridiagonal, UpperTriangular, SparseMatrixCSC — and the operators are dispatched on type. If A isa Symmetric, then A \\ b calls a Bunch–Kaufman solver, not LU-with-pivot. You don’t call the right function; you create the right type. The compiler picks the right algorithm.\nusing LinearAlgebra, SparseArrays\n\nA = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)\nb = randn(1000)\n\nx = A \\ b    # dispatches to sparse LU — you didn't ask for it",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · Why Julia, for linear algebra?"
-    ]
-  },
-  {
-    "objectID": "lectures/01-why-julia.html#what-you-lose-by-sticking-with-python-or-matlab",
-    "href": "lectures/01-why-julia.html#what-you-lose-by-sticking-with-python-or-matlab",
-    "title": "1 · Why Julia, for linear algebra?",
-    "section": "What you lose by sticking with Python or MATLAB",
-    "text": "What you lose by sticking with Python or MATLAB\n\nPython/NumPy: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.\nMATLAB: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.\n\nNeither is wrong for most applied work. The argument for Julia is: when the algorithm isn’t in the library yet, you don’t want to drop out of the language to write it.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · Why Julia, for linear algebra?"
-    ]
-  },
-  {
-    "objectID": "lectures/01-why-julia.html#next",
-    "href": "lectures/01-why-julia.html#next",
-    "title": "1 · Why Julia, for linear algebra?",
-    "section": "Next",
-    "text": "Next\n→ Lecture 2 · Vectors and matrices in Julia",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "1 · Why Julia, for linear algebra?"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html",
-    "href": "lectures/04-decompositions.html",
-    "title": "4 · Four canonical decompositions",
-    "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — proofs + benchmarks to follow.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
-    "href": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
-    "title": "4 · Four canonical decompositions",
-    "section": "LU: the general-purpose solver",
-    "text": "LU: the general-purpose solver\nFor a square matrix A (possibly needing partial pivoting), factor as PA = LU with P a permutation, L unit lower triangular, U upper triangular. Then A x = b becomes two triangular solves.\nF = lu(A)                    # returns an LU factorisation object\nx = F \\ b                    # reuses the factorisation\nWhen to prefer: general dense square systems, when A has no particular structure.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
-    "href": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
-    "title": "4 · Four canonical decompositions",
-    "section": "QR: least squares, orthogonal change of basis",
-    "text": "QR: least squares, orthogonal change of basis\nFactor A = QR with Q orthogonal (columns orthonormal), R upper triangular. Especially useful for rectangular A — least-squares \\min \\|A x - b\\|_2 becomes R x = Q^T b.\nF = qr(A)                    # thin QR for rectangular A\nx = F \\ b                    # solves least squares\nWhen to prefer: least-squares, overdetermined systems, when A is tall-and-thin.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
-    "href": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
-    "title": "4 · Four canonical decompositions",
-    "section": "Cholesky: symmetric positive-definite systems",
-    "text": "Cholesky: symmetric positive-definite systems\nFor A symmetric positive-definite, A = L L^T with L lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.\nF = cholesky(Symmetric(A))   # mark A as symmetric so Julia picks Cholesky\nx = F \\ b\nWhen to prefer: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
-    "href": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
-    "title": "4 · Four canonical decompositions",
-    "section": "SVD: the universal screwdriver",
-    "text": "SVD: the universal screwdriver\nA = U \\Sigma V^T with U, V orthogonal and \\Sigma diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.\nF = svd(A)\nx = F.V * (F.S .\\ (F.U' * b))   # Moore–Penrose pseudoinverse × b, or just use pinv(A) * b\nWhen to prefer: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#quick-selection-rule",
-    "href": "lectures/04-decompositions.html#quick-selection-rule",
-    "title": "4 · Four canonical decompositions",
-    "section": "Quick selection rule",
-    "text": "Quick selection rule\n\n\n\nIf A is…\nUse\n\n\n\n\nSquare, general\nLU\n\n\nTall-and-thin, full rank\nQR\n\n\nSymmetric positive-definite\nCholesky\n\n\nRank-deficient or need low-rank approx\nSVD",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "lectures/04-decompositions.html#next",
-    "href": "lectures/04-decompositions.html#next",
-    "title": "4 · Four canonical decompositions",
-    "section": "Next",
-    "text": "Next\n→ Lecture 5 · Applications",
-    "crumbs": [
-      "Overview",
-      "Lectures",
-      "4 · Four canonical decompositions"
-    ]
-  },
-  {
-    "objectID": "resources.html",
-    "href": "resources.html",
-    "title": "Resources",
-    "section": "",
-    "text": "Boyd & Vandenberghe, Introduction to Applied Linear Algebra. The most readable modern applied text. Free: https://web.stanford.edu/~boyd/vmls/.\nStrang, Linear Algebra and Its Applications. Classic; strong geometric intuition.\nTrefethen & Bau, Numerical Linear Algebra. The reference for conditioning, stability, iterative methods.\nGolub & Van Loan, Matrix Computations. The encyclopedia. Reach for it when a specialised decomposition isn’t working.",
-    "crumbs": [
-      "Overview",
-      "Resources"
-    ]
-  },
-  {
-    "objectID": "resources.html#canonical-textbooks",
-    "href": "resources.html#canonical-textbooks",
-    "title": "Resources",
-    "section": "",
-    "text": "Boyd & Vandenberghe, Introduction to Applied Linear Algebra. The most readable modern applied text. Free: https://web.stanford.edu/~boyd/vmls/.\nStrang, Linear Algebra and Its Applications. Classic; strong geometric intuition.\nTrefethen & Bau, Numerical Linear Algebra. The reference for conditioning, stability, iterative methods.\nGolub & Van Loan, Matrix Computations. The encyclopedia. Reach for it when a specialised decomposition isn’t working.",
-    "crumbs": [
-      "Overview",
-      "Resources"
-    ]
-  },
-  {
-    "objectID": "resources.html#julia-ecosystem-for-linear-algebra",
-    "href": "resources.html#julia-ecosystem-for-linear-algebra",
-    "title": "Resources",
-    "section": "Julia ecosystem for linear algebra",
-    "text": "Julia ecosystem for linear algebra\n\n\n\n\n\n\n\nPackage\nWhat for\n\n\n\n\nLinearAlgebra (stdlib)\nEverything in this course\n\n\nSparseArrays (stdlib)\nSparse matrices, sparse LU/QR/Cholesky\n\n\nStaticArrays\nTiny fixed-size matrices (3×3 rotations etc.); ~10× faster for small sizes\n\n\nIterativeSolvers.jl\nCG, GMRES, BiCGStab, Krylov methods\n\n\nLowRankApprox.jl\nRandomised SVD, randomised QR\n\n\nArpack.jl\nEigenvalue computations for sparse / large matrices\n\n\nBenchmarkTools.jl\nReliable microbenchmarks",
-    "crumbs": [
-      "Overview",
-      "Resources"
-    ]
-  },
-  {
-    "objectID": "resources.html#related-courses-on-the-airina-catalogue",
-    "href": "resources.html#related-courses-on-the-airina-catalogue",
-    "title": "Resources",
-    "section": "Related courses on the AIRINA catalogue",
-    "text": "Related courses on the AIRINA catalogue\n\nNumerical Analysis — root-finding, interpolation, ODEs; the sister methods course\nOptimisation Convexe — least-squares’ convex-optimisation parent\nMachine Learning — downstream applications of least-squares and SVD",
-    "crumbs": [
-      "Overview",
-      "Resources"
-    ]
-  },
-  {
-    "objectID": "resources.html#suggested-exercises-end-of-each-lecture-build-up",
-    "href": "resources.html#suggested-exercises-end-of-each-lecture-build-up",
-    "title": "Resources",
-    "section": "Suggested exercises (end of each lecture, build up)",
-    "text": "Suggested exercises (end of each lecture, build up)\n\nMatrix construction. Build a 5 \\times 5 symmetric positive-definite matrix with eigenvalues 1, 2, 3, 4, 5 exactly. (Hint: Q * Diagonal(λ) * Q' with Q orthogonal.)\nDecomposition dispatch. Time A \\ b for A as (a) random square, (b) Symmetric(A' * A + I), (c) SparseMatrixCSC. Explain the gap.\nRank-deficient least squares. Construct an A with rank 2 in \\mathbb{R}^{100 \\times 5}. Show that A \\ b picks a specific solution (pseudoinverse); verify it has minimum norm among all solutions.\nSpectral clustering. Build the graph Laplacian of a two-moons point cloud. Spectrally cluster using the eigenvectors for the two smallest nonzero eigenvalues.",
-    "crumbs": [
-      "Overview",
-      "Resources"
-    ]
-  },
-  {
-    "objectID": "resources.html#datasets-to-practice-on",
-    "href": "resources.html#datasets-to-practice-on",
-    "title": "Resources",
-    "section": "Datasets to practice on",
-    "text": "Datasets to practice on\n\nRDatasets.jl — classic datasets (iris, boston) for regression practice\nMLDatasets.jl — MNIST, CIFAR-10 for PCA / low-rank experiments\nYour own data — bring a .csv; CSV.jl + DataFrames.jl will load it in two lines.",
-    "crumbs": [
-      "Overview",
-      "Resources"
+      "Overview"
     ]
   },
   {
@@ -679,6 +187,530 @@
       "Overview",
       "Labs",
       "Lab 1 · Julia first contact"
+    ]
+  },
+  {
+    "objectID": "resources.html",
+    "href": "resources.html",
+    "title": "Resources",
+    "section": "",
+    "text": "Boyd & Vandenberghe, Introduction to Applied Linear Algebra. The most readable modern applied text. Free: https://web.stanford.edu/~boyd/vmls/.\nStrang, Linear Algebra and Its Applications. Classic; strong geometric intuition.\nTrefethen & Bau, Numerical Linear Algebra. The reference for conditioning, stability, iterative methods.\nGolub & Van Loan, Matrix Computations. The encyclopedia. Reach for it when a specialised decomposition isn’t working.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#canonical-textbooks",
+    "href": "resources.html#canonical-textbooks",
+    "title": "Resources",
+    "section": "",
+    "text": "Boyd & Vandenberghe, Introduction to Applied Linear Algebra. The most readable modern applied text. Free: https://web.stanford.edu/~boyd/vmls/.\nStrang, Linear Algebra and Its Applications. Classic; strong geometric intuition.\nTrefethen & Bau, Numerical Linear Algebra. The reference for conditioning, stability, iterative methods.\nGolub & Van Loan, Matrix Computations. The encyclopedia. Reach for it when a specialised decomposition isn’t working.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#julia-ecosystem-for-linear-algebra",
+    "href": "resources.html#julia-ecosystem-for-linear-algebra",
+    "title": "Resources",
+    "section": "Julia ecosystem for linear algebra",
+    "text": "Julia ecosystem for linear algebra\n\n\n\n\n\n\n\nPackage\nWhat for\n\n\n\n\nLinearAlgebra (stdlib)\nEverything in this course\n\n\nSparseArrays (stdlib)\nSparse matrices, sparse LU/QR/Cholesky\n\n\nStaticArrays\nTiny fixed-size matrices (3×3 rotations etc.); ~10× faster for small sizes\n\n\nIterativeSolvers.jl\nCG, GMRES, BiCGStab, Krylov methods\n\n\nLowRankApprox.jl\nRandomised SVD, randomised QR\n\n\nArpack.jl\nEigenvalue computations for sparse / large matrices\n\n\nBenchmarkTools.jl\nReliable microbenchmarks",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#related-courses-on-the-airina-catalogue",
+    "href": "resources.html#related-courses-on-the-airina-catalogue",
+    "title": "Resources",
+    "section": "Related courses on the AIRINA catalogue",
+    "text": "Related courses on the AIRINA catalogue\n\nNumerical Analysis — root-finding, interpolation, ODEs; the sister methods course\nOptimisation Convexe — least-squares’ convex-optimisation parent\nMachine Learning — downstream applications of least-squares and SVD",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#suggested-exercises-end-of-each-lecture-build-up",
+    "href": "resources.html#suggested-exercises-end-of-each-lecture-build-up",
+    "title": "Resources",
+    "section": "Suggested exercises (end of each lecture, build up)",
+    "text": "Suggested exercises (end of each lecture, build up)\n\nMatrix construction. Build a 5 \\times 5 symmetric positive-definite matrix with eigenvalues 1, 2, 3, 4, 5 exactly. (Hint: Q * Diagonal(λ) * Q' with Q orthogonal.)\nDecomposition dispatch. Time A \\ b for A as (a) random square, (b) Symmetric(A' * A + I), (c) SparseMatrixCSC. Explain the gap.\nRank-deficient least squares. Construct an A with rank 2 in \\mathbb{R}^{100 \\times 5}. Show that A \\ b picks a specific solution (pseudoinverse); verify it has minimum norm among all solutions.\nSpectral clustering. Build the graph Laplacian of a two-moons point cloud. Spectrally cluster using the eigenvectors for the two smallest nonzero eigenvalues.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "resources.html#datasets-to-practice-on",
+    "href": "resources.html#datasets-to-practice-on",
+    "title": "Resources",
+    "section": "Datasets to practice on",
+    "text": "Datasets to practice on\n\nRDatasets.jl — classic datasets (iris, boston) for regression practice\nMLDatasets.jl — MNIST, CIFAR-10 for PCA / low-rank experiments\nYour own data — bring a .csv; CSV.jl + DataFrames.jl will load it in two lines.",
+    "crumbs": [
+      "Overview",
+      "Resources"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html",
+    "href": "lectures/04-decompositions.html",
+    "title": "4 · Four canonical decompositions",
+    "section": "",
+    "text": "WarningStatus\n\n\n\nDraft outline — proofs + benchmarks to follow.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
+    "href": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
+    "title": "4 · Four canonical decompositions",
+    "section": "LU: the general-purpose solver",
+    "text": "LU: the general-purpose solver\nFor a square matrix A (possibly needing partial pivoting), factor as PA = LU with P a permutation, L unit lower triangular, U upper triangular. Then A x = b becomes two triangular solves.\nF = lu(A)                    # returns an LU factorisation object\nx = F \\ b                    # reuses the factorisation\nWhen to prefer: general dense square systems, when A has no particular structure.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
+    "href": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
+    "title": "4 · Four canonical decompositions",
+    "section": "QR: least squares, orthogonal change of basis",
+    "text": "QR: least squares, orthogonal change of basis\nFactor A = QR with Q orthogonal (columns orthonormal), R upper triangular. Especially useful for rectangular A — least-squares \\min \\|A x - b\\|_2 becomes R x = Q^T b.\nF = qr(A)                    # thin QR for rectangular A\nx = F \\ b                    # solves least squares\nWhen to prefer: least-squares, overdetermined systems, when A is tall-and-thin.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
+    "href": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
+    "title": "4 · Four canonical decompositions",
+    "section": "Cholesky: symmetric positive-definite systems",
+    "text": "Cholesky: symmetric positive-definite systems\nFor A symmetric positive-definite, A = L L^T with L lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.\nF = cholesky(Symmetric(A))   # mark A as symmetric so Julia picks Cholesky\nx = F \\ b\nWhen to prefer: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
+    "href": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
+    "title": "4 · Four canonical decompositions",
+    "section": "SVD: the universal screwdriver",
+    "text": "SVD: the universal screwdriver\nA = U \\Sigma V^T with U, V orthogonal and \\Sigma diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.\nF = svd(A)\nx = F.V * (F.S .\\ (F.U' * b))   # Moore–Penrose pseudoinverse × b, or just use pinv(A) * b\nWhen to prefer: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#quick-selection-rule",
+    "href": "lectures/04-decompositions.html#quick-selection-rule",
+    "title": "4 · Four canonical decompositions",
+    "section": "Quick selection rule",
+    "text": "Quick selection rule\n\n\n\nIf A is…\nUse\n\n\n\n\nSquare, general\nLU\n\n\nTall-and-thin, full rank\nQR\n\n\nSymmetric positive-definite\nCholesky\n\n\nRank-deficient or need low-rank approx\nSVD",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#next",
+    "href": "lectures/04-decompositions.html#next",
+    "title": "4 · Four canonical decompositions",
+    "section": "Next",
+    "text": "Next\n→ Lecture 5 · Applications",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/01-why-julia.html",
+    "href": "lectures/01-why-julia.html",
+    "title": "1 · Why Julia, for linear algebra?",
+    "section": "",
+    "text": "Julia’s notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:\n\nJuliaPython / NumPyMATLAB\n\n\nx = A \\ b\n\n\nx, *_ = np.linalg.lstsq(A, b, rcond=None)\n\n\nx = A \\ b;   % same as Julia, actually\n\n\n\nTranspose is A'. Element-wise multiplication is A .* B. Matrix multiplication is A * B. The multiplication asterisk doesn’t dual-meaning as string concatenation or list repetition. When you write x'*A*x, you mean the quadratic form — the compiler knows it.\n\n\n\nJulia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The BenchmarkTools.jl package lets you measure this directly:\nusing BenchmarkTools, LinearAlgebra\n\nn = 1000\nA = randn(n, n); b = randn(n)\n\n@btime $A \\ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath\nYou can port the inner loop of an iterative solver to native Julia without “dropping to C”. That matters when your algorithm isn’t in the standard libraries yet.\n\n\n\nLinearAlgebra.jl ships with specialised types — Symmetric, Hermitian, Diagonal, Tridiagonal, UpperTriangular, SparseMatrixCSC — and the operators are dispatched on type. If A isa Symmetric, then A \\ b calls a Bunch–Kaufman solver, not LU-with-pivot. You don’t call the right function; you create the right type. The compiler picks the right algorithm.\nusing LinearAlgebra, SparseArrays\n\nA = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)\nb = randn(1000)\n\nx = A \\ b    # dispatches to sparse LU — you didn't ask for it",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Why Julia, for linear algebra?"
+    ]
+  },
+  {
+    "objectID": "lectures/01-why-julia.html#three-reasons-that-outweigh-the-rest",
+    "href": "lectures/01-why-julia.html#three-reasons-that-outweigh-the-rest",
+    "title": "1 · Why Julia, for linear algebra?",
+    "section": "",
+    "text": "Julia’s notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:\n\nJuliaPython / NumPyMATLAB\n\n\nx = A \\ b\n\n\nx, *_ = np.linalg.lstsq(A, b, rcond=None)\n\n\nx = A \\ b;   % same as Julia, actually\n\n\n\nTranspose is A'. Element-wise multiplication is A .* B. Matrix multiplication is A * B. The multiplication asterisk doesn’t dual-meaning as string concatenation or list repetition. When you write x'*A*x, you mean the quadratic form — the compiler knows it.\n\n\n\nJulia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The BenchmarkTools.jl package lets you measure this directly:\nusing BenchmarkTools, LinearAlgebra\n\nn = 1000\nA = randn(n, n); b = randn(n)\n\n@btime $A \\ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath\nYou can port the inner loop of an iterative solver to native Julia without “dropping to C”. That matters when your algorithm isn’t in the standard libraries yet.\n\n\n\nLinearAlgebra.jl ships with specialised types — Symmetric, Hermitian, Diagonal, Tridiagonal, UpperTriangular, SparseMatrixCSC — and the operators are dispatched on type. If A isa Symmetric, then A \\ b calls a Bunch–Kaufman solver, not LU-with-pivot. You don’t call the right function; you create the right type. The compiler picks the right algorithm.\nusing LinearAlgebra, SparseArrays\n\nA = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)\nb = randn(1000)\n\nx = A \\ b    # dispatches to sparse LU — you didn't ask for it",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Why Julia, for linear algebra?"
+    ]
+  },
+  {
+    "objectID": "lectures/01-why-julia.html#what-you-lose-by-sticking-with-python-or-matlab",
+    "href": "lectures/01-why-julia.html#what-you-lose-by-sticking-with-python-or-matlab",
+    "title": "1 · Why Julia, for linear algebra?",
+    "section": "What you lose by sticking with Python or MATLAB",
+    "text": "What you lose by sticking with Python or MATLAB\n\nPython/NumPy: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.\nMATLAB: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.\n\nNeither is wrong for most applied work. The argument for Julia is: when the algorithm isn’t in the library yet, you don’t want to drop out of the language to write it.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Why Julia, for linear algebra?"
+    ]
+  },
+  {
+    "objectID": "lectures/01-why-julia.html#next",
+    "href": "lectures/01-why-julia.html#next",
+    "title": "1 · Why Julia, for linear algebra?",
+    "section": "Next",
+    "text": "Next\n→ Lecture 2 · Vectors and matrices in Julia",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "1 · Why Julia, for linear algebra?"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html",
+    "href": "lectures/05-applications.html",
+    "title": "5 · Applications",
+    "section": "",
+    "text": "WarningStatus\n\n\n\nDraft outline — each application will get a full worked example + Julia implementation.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#least-squares-regression",
+    "href": "lectures/05-applications.html#least-squares-regression",
+    "title": "5 · Applications",
+    "section": "1. Least-squares regression",
+    "text": "1. Least-squares regression\nGiven A \\in \\mathbb{R}^{m \\times n} (predictors) and y \\in \\mathbb{R}^m (responses), solve \n\\min_{x} \\|A x - y\\|_2^2.\n Closed form via normal equations (Cholesky) or via QR. Julia:\nx̂ = A \\ y    # Julia picks QR (or Cholesky if A'A is PD)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#principal-component-analysis",
+    "href": "lectures/05-applications.html#principal-component-analysis",
+    "title": "5 · Applications",
+    "section": "2. Principal Component Analysis",
+    "text": "2. Principal Component Analysis\nCentre the columns of X, compute the SVD X = U \\Sigma V^T, project onto the first k right-singular vectors.\nX_centred = X .- mean(X; dims=1)\nF = svd(X_centred)\nscores = X_centred * F.V[:, 1:k]    # k-dim PC projection",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#graph-laplacians",
+    "href": "lectures/05-applications.html#graph-laplacians",
+    "title": "5 · Applications",
+    "section": "3. Graph Laplacians",
+    "text": "3. Graph Laplacians\nFor a graph with adjacency matrix W and degree matrix D, the Laplacian is L = D - W. Spectrum tells you about connectivity, bottlenecks, spectral clustering.\nusing SparseArrays\nL = Diagonal(sum(W; dims=2)[:]) - W\nλ, V = eigen(Matrix(L))     # for small sparse graphs; use Arnoldi for large",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#markov-chains",
+    "href": "lectures/05-applications.html#markov-chains",
+    "title": "5 · Applications",
+    "section": "4. Markov chains",
+    "text": "4. Markov chains\nA stochastic matrix P has a stationary distribution \\pi satisfying \\pi^T P = \\pi^T — a left eigenvector with eigenvalue 1.\nF = eigen(P')\nidx = argmax(real(F.values))\nπ = real(F.vectors[:, idx]); π ./= sum(π)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#next",
+    "href": "lectures/05-applications.html#next",
+    "title": "5 · Applications",
+    "section": "Next",
+    "text": "Next\nReturn to course home or start with Lab 1 · Julia first contact.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html",
+    "href": "lectures/03-linear-maps.html",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "",
+    "text": "WarningStatus\n\n\n\nDraft outline — full content to follow.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#the-two-viewpoints",
+    "href": "lectures/03-linear-maps.html#the-two-viewpoints",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "The two viewpoints",
+    "text": "The two viewpoints\nLinear algebra has two faces: the abstract view (linear maps between vector spaces) and the concrete view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.\n\nGiven a basis \\{e_1, \\ldots, e_n\\} for V and \\{f_1, \\ldots, f_m\\} for W, a linear map T : V \\to W is represented by an m \\times n matrix [T] whose j-th column is the coordinates of T e_j in the \\{f_i\\} basis.\nChange of basis on V multiplies [T] on the right by an invertible n \\times n matrix. Change of basis on W multiplies on the left by invertible m \\times m.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
+    "href": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Rank, image, kernel (quick definitions)",
+    "text": "Rank, image, kernel (quick definitions)\n\n\\operatorname{Im}(T) = \\{T v : v \\in V\\} \\subseteq W is a subspace.\n\\ker(T) = \\{v \\in V : T v = 0\\} \\subseteq V is a subspace.\nRank–Nullity: \\dim V = \\dim \\ker(T) + \\dim \\operatorname{Im}(T).\n\nIn Julia:\nA = [1 2 3; 2 4 6; 1 1 1]\nrank(A)              # numerical rank — not the same as symbolic rank\nnullspace(A)         # basis for ker(A) — numerical, via SVD",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
+    "href": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Change of basis — worked example (to follow)",
+    "text": "Change of basis — worked example (to follow)\nA concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map’s matrix is diagonal.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#next",
+    "href": "lectures/03-linear-maps.html#next",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Next",
+    "text": "Next\n→ Lecture 4 · Four canonical decompositions",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html",
+    "href": "lectures/02-vectors-matrices.html",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "",
+    "text": "Vector{T} in Julia is Array{T, 1} — a 1-D array. Mathematically, we treat it as a column vector. Row vectors are obtained via adjoint: v' gives an Adjoint{T, Vector{T}} which behaves like a 1 × n matrix.\nv = [1.0, 2.0, 3.0]       # 3-element Vector{Float64} (column)\nv'                         # 1×3 Adjoint (row)\nv' * v                     # scalar: ‖v‖²\nv * v'                     # 3×3 outer product (rank-1)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#vectors-are-columns-by-default",
+    "href": "lectures/02-vectors-matrices.html#vectors-are-columns-by-default",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "",
+    "text": "Vector{T} in Julia is Array{T, 1} — a 1-D array. Mathematically, we treat it as a column vector. Row vectors are obtained via adjoint: v' gives an Adjoint{T, Vector{T}} which behaves like a 1 × n matrix.\nv = [1.0, 2.0, 3.0]       # 3-element Vector{Float64} (column)\nv'                         # 1×3 Adjoint (row)\nv' * v                     # scalar: ‖v‖²\nv * v'                     # 3×3 outer product (rank-1)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#matrices",
+    "href": "lectures/02-vectors-matrices.html#matrices",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "Matrices",
+    "text": "Matrices\nMatrix{T} is Array{T, 2}.\nA = [1 2 3; 4 5 6; 7 8 10]   # 3×3 Matrix{Int}\nsize(A)                       # (3, 3)\nA[2, :]                       # second row (as Vector)\nA[:, 2]                       # second column (as Vector)\nA[2:3, 1:2]                   # 2×2 submatrix\nConstruction helpers:\nzeros(3, 4)          # 3×4 of 0.0\nones(2, 2)           # 2×2 of 1.0\nI(5)                 # 5×5 identity (from LinearAlgebra)\ndiagm([1, 2, 3])     # 3×3 diagonal matrix with specified diagonal\nrand(3, 3)           # Uniform [0, 1)\nrandn(3, 3)          # Standard normal",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#three-ways-to-multiply",
+    "href": "lectures/02-vectors-matrices.html#three-ways-to-multiply",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "Three ways to multiply",
+    "text": "Three ways to multiply\nA * B    # matrix multiplication (requires size(A, 2) == size(B, 1))\nA .* B   # element-wise (Hadamard) — requires matching shapes\nkron(A, B)   # Kronecker product\nThe dot is the “broadcast” operator. It extends element-wise to any function: sin.(A), exp.(A), (a, b) -&gt; a + b.(A, B).",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#the-standard-library",
+    "href": "lectures/02-vectors-matrices.html#the-standard-library",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "The standard library",
+    "text": "The standard library\nusing LinearAlgebra brings in the canonical functions:\nusing LinearAlgebra\n\ntr(A)             # trace\ndet(A)            # determinant (avoid for large A — use logabsdet or cond)\ninv(A)            # inverse — rarely what you want; prefer A \\ b\nrank(A)           # numerical rank\nnorm(v)           # ‖v‖₂ by default; norm(v, 1), norm(v, Inf) etc.\ndot(u, v)         # inner product\ncross(u, v)       # cross product (3D only)\nAnd the specialised types:\nSymmetric(A)          # treat A as symmetric — triggers specialised algorithms\nHermitian(A)          # complex analogue\nDiagonal([1, 2, 3])   # 3×3 diagonal matrix, stored as 3-vector\nUpperTriangular(A)\nLowerTriangular(A)\nTridiagonal(A)\nSymTridiagonal(A)",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#pitfalls",
+    "href": "lectures/02-vectors-matrices.html#pitfalls",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "Pitfalls",
+    "text": "Pitfalls\n\nViews vs copies. A[2:3, :] creates a new array. For a view (no copy), use @view A[2:3, :] or view(A, 2:3, :).\nBroadcasting arithmetic is not matrix arithmetic. A .* B is Hadamard, not matmul. Easy to confuse.\nMutation is explicit. Functions ending in ! (like mul!) mutate their first argument; otherwise they return a new array.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "lectures/02-vectors-matrices.html#next",
+    "href": "lectures/02-vectors-matrices.html#next",
+    "title": "2 · Vectors and matrices in Julia",
+    "section": "Next",
+    "text": "Next\n→ Lecture 3 · Linear maps and matrix representations · or try Lab 1 · Julia first contact",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "2 · Vectors and matrices in Julia"
+    ]
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About this course",
+    "section": "",
+    "text": "This is an undergraduate-to-graduate course on applied linear algebra, delivered open-access by AIRINA Labs and taught in Julia. It assumes real-analysis-calibre mathematical maturity but no prior linear algebra.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#scope-and-audience",
+    "href": "about.html#scope-and-audience",
+    "title": "About this course",
+    "section": "",
+    "text": "This is an undergraduate-to-graduate course on applied linear algebra, delivered open-access by AIRINA Labs and taught in Julia. It assumes real-analysis-calibre mathematical maturity but no prior linear algebra.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#prerequisites",
+    "href": "about.html#prerequisites",
+    "title": "About this course",
+    "section": "Prerequisites",
+    "text": "Prerequisites\n\n\n\n\n\n\n\nTopic\nLevel needed\n\n\n\n\nMathematical maturity\nComfort with proofs, definitions, abstraction\n\n\nProgramming\nAny language — syntax is learnable in a weekend\n\n\nPrior linear algebra\nNot required — this course starts from scratch",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#why-julia-and-not-python-or-matlab",
+    "href": "about.html#why-julia-and-not-python-or-matlab",
+    "title": "About this course",
+    "section": "Why Julia (and not Python or MATLAB)",
+    "text": "Why Julia (and not Python or MATLAB)\n\nSpeed. Compiled, within a factor of 1–2 of C for numerical code. No numpy as a layer between you and performance.\nNotation. A*x, A \\ b, A', tr(A), eigvals(A) — Julia syntax reads like the math on the page.\nMultiple dispatch. Linear algebra is dispatched on matrix type (Symmetric, Diagonal, Tridiagonal, SparseMatrixCSC, …) — the compiler picks the right algorithm automatically.\nOpen source. No MATLAB licence; no Python-C boundary.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#software-setup",
+    "href": "about.html#software-setup",
+    "title": "About this course",
+    "section": "Software setup",
+    "text": "Software setup\n# Install Julia 1.10+ from https://julialang.org/downloads/\n# Then launch the REPL and install packages:\nimport Pkg\nPkg.add([\"LinearAlgebra\", \"Statistics\", \"Plots\", \"DataFrames\", \"CSV\", \"BenchmarkTools\"])\nA Project.toml with pinned versions will be added once the lab notebooks stabilise.",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#licence",
+    "href": "about.html#licence",
+    "title": "About this course",
+    "section": "Licence",
+    "text": "Licence\n\nContent: CC BY 4.0\nCode: MIT",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#citation",
+    "href": "about.html#citation",
+    "title": "About this course",
+    "section": "Citation",
+    "text": "Citation\n@misc{airina2026lajulia,\n  title        = {Applied Linear Algebra with Julia},\n  author       = {{AIRINA Labs}},\n  year         = {2026},\n  howpublished = {\\url{https://airina-labs.github.io/linear-algebra-julia/}},\n  note         = {Open-access course site}\n}",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "about.html#related",
+    "href": "about.html#related",
+    "title": "About this course",
+    "section": "Related",
+    "text": "Related\n\nFull AIRINA Labs catalogue — 43 courses\nTDA course site — sister site, same scaffold\nLinear Algebra PDF notes (FR + EN) — self-contained textbook companion",
+    "crumbs": [
+      "Overview",
+      "About"
+    ]
+  },
+  {
+    "objectID": "exercises.html",
+    "href": "exercises.html",
+    "title": "Exercises",
+    "section": "",
+    "text": "The exercises are graded easy / medium / hard and tagged by lecture. Solutions sit behind an expandable Show solution fold — try to write yours down first. Items marked open have no single correct answer; a satisfactory response is graded on the quality of the argument, not a numeric match.",
+    "crumbs": [
+      "Overview",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "exercises.html#the-bank",
+    "href": "exercises.html#the-bank",
+    "title": "Exercises",
+    "section": "The bank",
+    "text": "The bank\n\nExercise 01 · Lecture 1 — Why Julia · easy · conceptual\nWhat is multiple dispatch in Julia, and why is it a good fit for scientific computing?\n\n\nShow solution\n\nMultiple dispatch. Julia selects a function method based on the types of all arguments, not just the first. Methods of f can be defined for different type combinations; at a call site, Julia picks the most-specific method matching the actual argument types.\nBase.:+(x::Int,     y::Int)\nBase.:+(x::Float64, y::Float64)\nBase.:+(x::Complex, y::Complex)\n*(A::Matrix, v::Vector)\nEach call resolves to the right method; new types can be added without modifying +.\nFit for scientific computing. Mathematical operations are inherently polymorphic — * means matrix multiplication, polynomial convolution, function composition, group action depending on types. Multiple dispatch lets you define a new type (sparse matrix, dual number for AD, GPU array) and all generic linear-algebra code works with it, because the library was written against abstract operations and dispatch picks the specialised implementation.\nContrast with single dispatch. Python / C++ / Java methods belong to a class. For matrix-vector multiply you choose whose method it is (matrix’s or vector’s). The other type becomes a second-class citizen. Multi-dispatch treats the combination as the key, which is how mathematics actually works.\n\n\n\nExercise 02 · Lecture 1 — Why Julia · medium · performance\nJulia claims “C-like performance from Python-like syntax.” Which compiler mechanism achieves this? Name one situation where Julia is not faster than Python.\n\n\nShow solution\n\nMechanism: Just-in-time (JIT) compilation via LLVM, with specialisation per call site. When Julia sees f(x, y) with concrete argument types, it compiles a specialised machine-code version of f for those types. The resulting code is often within a factor of 1-2 of hand-written C, because type information is known and loops don’t need runtime dispatch.\nKey implication. Writing fast Julia requires the compiler to infer types. Code that’s type-stable (the return type of every expression is deducible from its inputs) is fast; code that isn’t (e.g., assigning different types to the same variable in a branch) falls back to slow dynamic dispatch.\nWhere Julia is not faster than Python: 1. Code that is already in NumPy / SciPy C loops. A @ B for large matrices calls BLAS from both languages at the same speed — the matmul kernel is C either way. Python’s “slowness” comes from Python loops, not from NumPy calls. 2. Large one-off script startup. Julia has a notorious time-to-first-plot problem: the compiler must warm up on each session. For a 10-second script, Python finishes first because Julia spent 5 seconds compiling. Julia 1.9+’s precompilation caches and system images fix most of this. 3. Code with heavy polymorphism and runtime-determined types. When the compiler can’t specialise, Julia falls back to C-style dynamic dispatch and is no faster than interpreted Python.\nRule of thumb. Julia wins by orders of magnitude on tight inner loops that would be slow in pure Python but are too custom to vectorise in NumPy. Monte Carlo simulations, custom ODE solvers, cellular automata, agent-based models — Julia’s natural habitat.\n\n\n\nExercise 03 · Lecture 2 — Vectors and matrices · easy · layout\nJulia stores matrices in column-major order. Why does this matter for loop performance?\n\n\nShow solution\n\nColumn-major. A[i, j] and A[i+1, j] are stored in adjacent memory cells; A[i, j] and A[i, j+1] are stored m cells apart (where m is the number of rows).\nWhy it matters. Modern CPUs fetch memory in cache lines (~64 bytes = 8 doubles). Accessing consecutive memory is dramatically faster than strided access. Loop ordering determines whether you walk column-wise (cache-friendly) or row-wise (cache-unfriendly).\nIdiomatic Julia:\nfor j in 1:n       # outer loop over columns\n    for i in 1:m   # inner loop over rows\n        A[i, j] = ...\n    end\nend\nWalks memory in order. The same code in row-major NumPy would be slow for the same reasons.\nCommon bug. Translating code between languages without swapping loop order. A matmul loop for i, for j, for k: C[i,j] += A[i,k] * B[k,j] is OK in row-major C/NumPy but cache-unfriendly in Julia. Idiomatic Julia reorders to for j, for k, for i for the same operation.\nRule. When writing a nested loop over a matrix, make the innermost loop iterate over the first index. The compiler can sometimes vectorise it; cache locality is almost always better.\n\n\n\nExercise 04 · Lecture 2 — Vectors and matrices · easy · broadcasting\nExplain Julia’s broadcasting (dot syntax). Give an example of a non-obvious benefit.\n\n\nShow solution\n\nDot syntax. Prepending . to a function or operator applies it element-wise. A .* B is element-wise multiplication (Hadamard); sin.(x) applies sin element-wise to vector x.\nFusion. Multiple dotted operations in a single expression are fused into one loop by the compiler. y .= 2 .* sin.(x) .+ 1 becomes:\nfor i in eachindex(y)\n    y[i] = 2 * sin(x[i]) + 1\nend\nNo intermediate temporary arrays — NumPy would allocate one per operation. For a chain of 10 element-wise ops on a large vector, Julia uses n FLOPs and n memory stores; NumPy uses 10n stores (one per temporary).\nBenefit. Fusion is why Julia can be faster than NumPy on vectorised expressions without any custom loop writing — the dotted expression already gives you the fused loop.\nNon-obvious extra. .= (dotted assignment) writes into existing memory; = would allocate a new array. For performance-critical code, preallocate output arrays and use .=:\ny = similar(x)\ny .= f.(x)\n# vs\ny = f.(x)  # allocates a new array each time\nGotcha. Partial dotting breaks fusion. A .* sin(x) (undotted sin) breaks the fusion chain. Dot everything you want fused.\n\n\n\nExercise 05 · Lecture 3 — Linear maps · medium · theorem\nState the rank-nullity theorem for a linear map T : \\mathbb{R}^n \\to \\mathbb{R}^m. Give the dimensions of the four fundamental subspaces of the associated matrix.\n\n\nShow solution\n\nRank-nullity. For a linear map T : V \\to W with \\dim V = n: \n\\dim \\ker T + \\dim \\operatorname{im} T = n.\n Equivalently, for a matrix A \\in \\mathbb{R}^{m \\times n}: \\text{nullity}(A) + \\text{rank}(A) = n.\nFour fundamental subspaces of A \\in \\mathbb{R}^{m \\times n} with rank r:\n\n\n\nSubspace\nLives in\nDimension\n\n\n\n\n\\text{col}(A) (column space / range)\n\\mathbb{R}^m\nr\n\n\n\\ker(A^\\top) (left nullspace)\n\\mathbb{R}^m\nm - r\n\n\n\\text{row}(A) = \\text{col}(A^\\top)\n\\mathbb{R}^n\nr\n\n\n\\ker(A) (nullspace)\n\\mathbb{R}^n\nn - r\n\n\n\nOrthogonality relations. \\ker(A) \\perp \\text{row}(A) (both in \\mathbb{R}^n, they fill it); \\ker(A^\\top) \\perp \\text{col}(A) (both in \\mathbb{R}^m, they fill it). Strang’s “four-subspace diagram” captures this geometry.\nWhy it matters for ML. The rank of a feature matrix determines how many directions it spans; nullity tells you how many distinct inputs map to the same features (feature degeneracy); the column space is what the model can actually reach as a prediction.\n\n\n\nExercise 06 · Lecture 3 — Linear maps · medium · computation\nCompute the rank of the matrix A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 1 & 1 \\end{pmatrix} and give bases for its column space and nullspace.\n\n\nShow solution\n\nRow-reduce A: \n\\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 1 & 1 \\end{pmatrix} \\xrightarrow{R_2 \\to R_2 - 2R_1,\\ R_3 \\to R_3 - R_1} \\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 0 & 0 \\\\ 0 & -1 & -2 \\end{pmatrix} \\xrightarrow{R_2 \\leftrightarrow R_3,\\ R_2 \\to -R_2} \\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.\n\nRank = 2 (two non-zero pivots). Nullity = 3 - 2 = 1.\nColumn space basis (columns of A corresponding to pivot positions — columns 1 and 2): \n\\text{col}(A) = \\text{span}\\!\\left\\{ \\begin{pmatrix} 1 \\\\ 2 \\\\ 1 \\end{pmatrix}, \\begin{pmatrix} 2 \\\\ 4 \\\\ 1 \\end{pmatrix} \\right\\}.\n\nNullspace basis. From the RREF the free variable is x_3 = t. Back-substitution: x_2 + 2x_3 = 0 \\Rightarrow x_2 = -2t; x_1 + 2x_2 + 3x_3 = 0 \\Rightarrow x_1 = 4t - 3t = t. So \n\\ker(A) = \\text{span}\\!\\left\\{ \\begin{pmatrix} 1 \\\\ -2 \\\\ 1 \\end{pmatrix} \\right\\}.\n\nVerify in Julia:\nA = [1 2 3; 2 4 6; 1 1 1]\nrank(A)        # 2\nnullspace(A)   # column of a unit vector in the direction [1, -2, 1]\n\n\n\nExercise 07 · Lecture 4 — Decompositions · medium · choice\nCompare the LU, QR, and SVD decompositions of a matrix. For each, state one standard use case.\n\n\nShow solution\n\n\n\n\n\n\n\n\n\n\nDecomposition\nForm\nComplexity\nUse case\n\n\n\n\nLU (with partial pivoting)\nPA = LU, L lower-triangular, U upper-triangular\nO(n^3)\nSolving Ax = b for square A; fastest when the same A is used with multiple b’s\n\n\nQR\nA = QR, Q orthogonal, R upper-triangular\nO(mn^2) for m \\times n\nLeast squares \\min \\|Ax - b\\|^2; more stable than normal equations for ill-conditioned A\n\n\nSVD\nA = U\\Sigma V^\\top, U, V orthogonal, \\Sigma diagonal \\ge 0\nO(mn^2 + n^3)\nEverything: rank, condition number, pseudoinverse, PCA, low-rank approximation, robust least squares\n\n\n\nPicking one. - Dense square non-singular A, solve Ax = b: LU. Fastest. - Overdetermined least squares, well-conditioned: QR via A \\ b in Julia (which chooses LU vs QR based on shape). - Ill-conditioned A, rank-deficient, PCA, or you need the condition number: SVD. - Symmetric positive-definite: Cholesky (A = LL^\\top) — half the cost of LU. Key for Gaussian-posterior covariance inversions.\nPractical note. A \\ b in Julia (same as linsolve in Python) automatically chooses the right decomposition based on A’s type and shape. Don’t hand-pick unless you need something specific — the built-in heuristic is usually correct.\n\n\n\nExercise 08 · Lecture 4 — Decompositions · hard · stability\nFor solving a least-squares problem \\min \\|Ax - b\\|^2 with A \\in \\mathbb{R}^{m \\times n}, we can use either the normal equations A^\\top A x = A^\\top b (Cholesky-solve) or the QR decomposition A = QR then solve Rx = Q^\\top b. The QR approach is more numerically stable. Explain why.\n\n\nShow solution\n\nSetup. Let \\kappa(A) be the condition number of A (ratio of largest to smallest singular value).\nNormal equations. Forming A^\\top A squares the condition number: \\kappa(A^\\top A) = \\kappa(A)^2. If \\kappa(A) \\approx 10^8 (moderate ill-conditioning), A^\\top A has condition 10^{16} — at the edge of double-precision representability. The Cholesky factorisation of A^\\top A is still numerically defined, but small perturbations in A^\\top b get amplified by 10^{16} in the solution.\nQR approach. Forms A = QR directly. The Q part is orthogonal, so it doesn’t amplify errors. The upper-triangular R has the same singular values as A (in absolute value), so \\kappa(R) = \\kappa(A) — not squared. Back-substitution to solve Rx = Q^\\top b costs O(n^2) and preserves \\kappa(A)-level accuracy.\nConcrete. If \\kappa(A) = 10^4 and double precision has \\sim 10^{-16} accuracy: - Normal equations: solution accurate to \\sim 10^{-16} \\cdot 10^8 = 10^{-8}. - QR: solution accurate to \\sim 10^{-16} \\cdot 10^4 = 10^{-12}.\nFour orders of magnitude of precision just from using QR.\nWhen normal equations are acceptable. Small n (so the O(n^3) Cholesky is fast and the solution needs few digits of accuracy), well-conditioned A, memory constraints that forbid holding Q. In the modern world with LAPACK, A \\ b in Julia or scipy.linalg.lstsq default to QR or SVD precisely because the stability win is overwhelming.\n\n\n\nExercise 09 · Lecture 4 — Decompositions · medium · svd-vs-eigen\nFor a symmetric positive-definite matrix A, the SVD and eigendecomposition coincide. What happens when A is general? When would you reach for SVD rather than eigendecomposition?\n\n\nShow solution\n\nSPD case coincidence. If A is symmetric positive-definite, A = Q\\Lambda Q^\\top (eigendecomposition) with \\Lambda diagonal of positive eigenvalues. The SVD is A = U\\Sigma V^\\top = Q\\Lambda Q^\\top with U = V = Q and \\Sigma = \\Lambda. Same thing.\nGeneral case. For non-symmetric A (or non-square), eigendecomposition and SVD differ: - Eigendecomposition: A = P \\Lambda P^{-1} with \\Lambda containing eigenvalues (possibly complex); exists only if A is diagonalisable; P is not orthogonal in general. - SVD: A = U \\Sigma V^\\top with U, V orthogonal and \\Sigma \\ge 0 diagonal; exists for any matrix including non-square, singular, complex, rank-deficient.\nReach for SVD when: 1. A is non-square or rank-deficient (eigendecomposition not even defined). 2. You need numerical rank (count singular values above a threshold; eigenvalue magnitudes can lie about rank for non-normal matrices). 3. You need the condition number \\kappa(A) = \\sigma_{\\max}/\\sigma_{\\min} — defined only for SVD. 4. You want low-rank approximation (truncate to top-k singular values; Eckart-Young-Mirsky says this is optimal in Frobenius and 2-norm). 5. You’re doing PCA — PCA is SVD of mean-centered data. 6. You need the pseudoinverse: A^+ = V\\Sigma^+ U^\\top.\nReach for eigendecomposition when: 1. A is small, symmetric, and you need the eigenvalues as such (physical interpretation: eigenfrequencies, principal moments). 2. You’re doing spectral clustering / graph Laplacian analysis where eigenvectors are the primary object. 3. Power iteration for the dominant eigenvalue of a large sparse matrix.\nDefault. For general matrices, SVD is safer; for symmetric positive-definite matrices, either works and eigendecomposition is slightly cheaper.\n\n\n\nExercise 10 · Lecture 5 — Applications · medium · lsq\nDerive the least-squares solution via QR: given A = QR (thin QR with R square), solve \\min \\|Ax - b\\|^2.\n\n\nShow solution\n\nSetup. A \\in \\mathbb{R}^{m \\times n}, m \\ge n, A = QR with Q \\in \\mathbb{R}^{m \\times n} having orthonormal columns (Q^\\top Q = I) and R \\in \\mathbb{R}^{n \\times n} upper-triangular.\nMinimise. \\|Ax - b\\|^2 = \\|QRx - b\\|^2. Split b into components in \\text{col}(Q) and perpendicular: \nb = QQ^\\top b + (I - QQ^\\top) b.\n The second term is orthogonal to \\text{col}(A) = \\text{col}(Q), so it’s orthogonal to every Ax. Pythagoras: \n\\|Ax - b\\|^2 = \\|QRx - QQ^\\top b\\|^2 + \\|(I - QQ^\\top) b\\|^2 = \\|Q(Rx - Q^\\top b)\\|^2 + \\text{const} = \\|Rx - Q^\\top b\\|^2 + \\text{const},\n using \\|Qy\\|^2 = y^\\top Q^\\top Q y = \\|y\\|^2 because Q has orthonormal columns.\nMinimise over x. The first term is zero if Rx = Q^\\top b. Since R is upper-triangular and (assuming full-rank A) non-singular, back-substitute: \n\\boxed{x^* = R^{-1} Q^\\top b.}\n\nIn Julia:\nQ, R = qr(A)\nx = R \\ (Matrix(Q)' * b)\n# or just:\nx = A \\ b   # Julia dispatches to QR for tall A automatically\nWhy this is the stable path. Avoids forming A^\\top A; condition number stays at \\kappa(A) rather than squaring to \\kappa(A)^2 (see Exercise 8).\n\n\n\nExercise 11 · Lecture 5 — Applications · medium · pca\nDerive PCA via SVD. Given a centered data matrix X \\in \\mathbb{R}^{n \\times d} (rows = samples, columns = features, column means zero), what are the principal components, and how are they computed from \\text{SVD}(X)?\n\n\nShow solution\n\nSetup. X is n \\times d with column means zero. The sample covariance matrix is C = \\frac{1}{n-1} X^\\top X. PCA diagonalises C: \nC = V \\Lambda V^\\top,\n with V orthogonal (columns = principal component directions) and \\Lambda diagonal of variances.\nVia SVD of X. X = U \\Sigma V^\\top. Then \nX^\\top X = V \\Sigma^\\top U^\\top U \\Sigma V^\\top = V \\Sigma^2 V^\\top,\n so C = V (\\Sigma^2 / (n-1)) V^\\top.\nReading off. - Principal component directions (loadings): columns of V. The k-th PC direction is V_{:, k}. - Variances explained by each PC: \\lambda_k = \\sigma_k^2 / (n-1). - Scores (data in the PC coordinates): XV = U\\Sigma V^\\top V = U\\Sigma. The i-th row of U\\Sigma is the i-th sample in PC coordinates. - Dimensionality reduction to k components: keep columns 1, \\ldots, k of V; reconstruct \\hat X = U_{:k} \\Sigma_{:k, :k} V_{:k}^\\top. This is the optimal rank-k Frobenius approximation (Eckart–Young).\nWhy SVD rather than eigen of C. 1. C = X^\\top X / (n-1) squares the condition number of X; SVD works directly on X and is more stable. 2. Memory: forming d \\times d covariance matrix is expensive when d is large. SVD of X needs only O(nd) working space (using svd partial algorithms for rank-k). 3. Interpretability: U gives you the “scores” directly, no extra matmul needed.\nJulia:\nX_centered = X .- mean(X, dims=1)\nU, S, V = svd(X_centered)\nscores = U * Diagonal(S)\nloadings = V\nvariance_explained = S .^ 2 ./ (size(X, 1) - 1)\n\n\n\nExercise 12 · Lab 1 — First contact · easy · dispatch\nIn the first-contact lab, you write a function norm2(v) = sqrt(sum(abs2, v)). It works for Vector{Float64} but fails on Vector{Int} with a confusing error. Why, and how do you fix it?\n\n\nShow solution\n\nWhy it fails. sum(abs2, v) applied to a Vector{Int} returns an Int. Then sqrt(Int) works for non-negative integers in Julia 1.0+, but older Julia or some versions of Base.sqrt(Int) were ambiguous and raised a method error. Even in modern Julia, computing sqrt of a large integer can overflow Int64 before promotion if the sum is big.\nFix 1 — promote explicitly:\nnorm2(v) = sqrt(float(sum(abs2, v)))\nPromote the integer sum to a Float64 before taking sqrt.\nFix 2 — generic numeric:\nnorm2(v::AbstractVector{T}) where {T &lt;: Number} = sqrt(sum(abs2, v))\nThis is typed but still has the integer-sqrt issue; you’d need to combine with float promotion.\nIdiomatic fix — type-generic initialisation:\nfunction norm2(v::AbstractVector{T}) where {T}\n    s = zero(float(T))\n    for vi in v\n        s += abs2(float(vi))\n    end\n    sqrt(s)\nend\nConverts each element to its float equivalent (Float64 for Int, BigFloat for BigInt). Type-stable; the compiler knows the return type regardless of input element type.\nBigger lesson. Julia’s type promotion is aggressive and usually invisible, but when it isn’t invisible, the error messages are more informative if you anticipate what types flow through your function. Use @code_warntype norm2(v) to inspect type stability — if you see Any or Union{Int, Float64} in the output, there’s a subtle promotion happening that will hurt performance and can cause method errors.\n\n\n\nReturn to the course home.",
+    "crumbs": [
+      "Overview",
+      "Exercises"
     ]
   }
 ]
