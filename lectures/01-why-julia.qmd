@@ -1,68 +1,123 @@
 ---
 title: "1 · Why Julia, for linear algebra?"
-subtitle: "The language, the ecosystem, and what you lose by not using it"
+subtitle: "Syntax, speed, and dispatch — and an honest look at the trade-offs"
+description: "Why Julia is a strong fit for applied linear algebra: syntax that reads like the mathematics, LLVM-compiled speed, and multiple-dispatch for matrix types. An honest look at what you give up versus Python or MATLAB."
 ---
 
-## Three reasons that outweigh the rest
+::: {.callout-note}
+**New to Julia?** Install it in two minutes via [juliaup](https://github.com/JuliaLang/juliaup) (one-liner for macOS, Linux, Windows), then open the REPL and run the snippets below as you read. If you want a guided environment, work through [Lab 1 — First contact](../labs/01-first-contact.qmd) alongside this lecture.
+:::
+
+## What you'll get from this lecture
+
+By the end of this page you'll be able to:
+
+- State three concrete reasons Julia is well-suited to numerical linear algebra, each defensible to a sceptical Python or MATLAB user.
+- Recognise how multiple dispatch lets the *type* of a matrix select the algorithm — without the user calling a different function.
+- Name two or three honest trade-offs against Julia (ecosystem, time-to-first-plot, debugging tooling), so your choice is informed rather than tribal.
+
+## Three reasons that matter most for this course
+
+Julia has many selling points. These three are the ones that matter for applied linear algebra specifically.
 
 ### 1. Syntax reads like the mathematics
 
-Julia's notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:
+Julia's notation was designed around numerical mathematics, not around general-purpose scripting with matrices bolted on. The least-squares solve — read as *"find the $x$ that minimises $\|Ax - b\|^2$"* — writes the same across Julia and MATLAB, but each has a different story underneath:
 
 ::: {.panel-tabset}
 #### Julia
 ```julia
 x = A \ b
 ```
+Dispatches on the *type* of `A` — picks LU with pivoting for a `Matrix`, Cholesky for a `Symmetric` positive-definite, Bunch–Kaufman for a `Symmetric` indefinite, sparse LU for a `SparseMatrixCSC`, and so on. You create the right type; the compiler picks the right algorithm.
 
 #### Python / NumPy
 ```python
 x, *_ = np.linalg.lstsq(A, b, rcond=None)
 ```
+Different function names for different problems: `solve`, `lstsq`, `cho_solve`, `spsolve`. Routing to the right one is the caller's job.
 
 #### MATLAB
 ```matlab
-x = A \ b;   % same as Julia, actually
+x = A \ b;   % returns x, but doesn't tell you which algorithm it chose
 ```
+Same symbol as Julia, roughly the same dispatch rules — but no `Symmetric` / `SparseMatrixCSC` type tags: MATLAB's `\` guesses algorithm from a runtime scan of the matrix content, which is fast but opaque.
 :::
 
-Transpose is `A'`. Element-wise multiplication is `A .* B`. Matrix multiplication is `A * B`. The multiplication asterisk doesn't dual-meaning as string concatenation or list repetition. When you write `x'*A*x`, you mean the quadratic form — the compiler knows it.
+Transpose is `A'`. Element-wise multiplication is `A .* B`. Matrix multiplication is `A * B`. The `*` operator doesn't double as string concatenation or list repetition. When you write `x' * A * x`, you mean the quadratic form — the compiler knows it.
 
 ### 2. Speed without leaving the language
 
-Julia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn't vectorise cleanly (loops, branching, custom matrix structures). The `BenchmarkTools.jl` package lets you measure this directly:
+Julia compiles to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn't vectorise cleanly (loops, branching, custom matrix structures). The [Julia benchmarks page](https://julialang.org/benchmarks/) collects the standard comparisons against C, Fortran, Go, Rust, Python, R, and others on micro-benchmarks that stress loops, dispatch, and numerical primitives.
+
+Measure it on your own machine with `BenchmarkTools.jl`:
 
 ```julia
 using BenchmarkTools, LinearAlgebra
 
 n = 1000
 A = randn(n, n); b = randn(n)
+x = similar(b)
 
-@btime $A \ $b;   # ~30 ms on a 2024 laptop — LAPACK underneath
+@btime $A \ $b;              # a few tens of ms — LAPACK underneath
+@btime ldiv!($x, lu($A), $b) # in-place version avoids allocating a fresh x
 ```
 
-You can port the inner loop of an iterative solver to native Julia without "dropping to C". That matters when your algorithm isn't in the standard libraries yet.
+Two notes on the snippet above:
+
+- The exact wall-clock number depends on your laptop, BLAS implementation, and thread count. On an average 2024 machine, expect single-digit to a few-tens of milliseconds. Don't quote any specific number from your own machine as universal.
+- `$A \ $b` interpolates the arguments but allocates a new output vector each call. `ldiv!(x, lu(A), b)` writes into an existing `x` and separates the factorisation from the triangular solves — the pattern you want when solving many right-hand sides against the same $A$.
+
+The point: you can port the inner loop of an iterative solver — Krylov, randomised SVD, custom preconditioner — to native Julia *without "dropping to C".* That matters when your algorithm isn't in the standard libraries yet.
 
 ### 3. Multiple dispatch for matrix types
 
-`LinearAlgebra.jl` ships with specialised types — `Symmetric`, `Hermitian`, `Diagonal`, `Tridiagonal`, `UpperTriangular`, `SparseMatrixCSC` — and the operators are **dispatched on type**. If `A isa Symmetric`, then `A \ b` calls a Bunch–Kaufman solver, not LU-with-pivot. You don't call the right function; you create the right type. The compiler picks the right algorithm.
+`LinearAlgebra` ships with specialised types — `Symmetric`, `Hermitian`, `Diagonal`, `Tridiagonal`, `UpperTriangular`, `SparseMatrixCSC` — and the operators are dispatched on the matrix type. Mark the structure up front, and the right solver falls out:
 
 ```julia
 using LinearAlgebra, SparseArrays
 
-A = sparse(I, 1000, 1000) + sparsify_random(0.01, 1000, 1000)
-b = randn(1000)
+n = 1000
 
-x = A \ b    # dispatches to sparse LU — you didn't ask for it
+# Random sparse SPD matrix: 1 % fill + a well-conditioned diagonal
+A_sparse = sprandn(n, n, 0.01) + 10I
+A_sparse_symmetric = Symmetric(A_sparse + A_sparse')   # explicit SPD tag
+b = randn(n)
+
+A_sparse \ b             # dispatches to sparse LU — you didn't ask for it
+A_sparse_symmetric \ b   # dispatches to Cholesky if SPD, LDLᵀ otherwise
 ```
+
+**Which solver for which type?**
+
+- `Matrix{Float64}` (dense) → LU with partial pivoting.
+- `Symmetric{Float64}` or `Hermitian{ComplexF64}`, positive-definite → Cholesky.
+- `Symmetric{Float64}` or `Hermitian{ComplexF64}`, indefinite → Bunch–Kaufman / LDLᵀ.
+- `UpperTriangular`, `LowerTriangular` → one back-substitution; no factorisation.
+- `Diagonal` → element-wise division.
+- `SparseMatrixCSC` → SuiteSparse's sparse LU (UMFPACK).
+- `Tridiagonal`, `SymTridiagonal` → `O(n)` specialised solvers.
+
+Dispatch is on the *static type*, not a runtime scan of the matrix content — mark the structure yourself, up front. If you know your matrix is symmetric positive-definite, wrap it in `Symmetric(A)` and the Cholesky path takes over at every subsequent `\`. See the [`LinearAlgebra` manual](https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/) for the full dispatch table.
+
+## Honest caveats — where Julia costs you
+
+The argument for Julia is strong but not unconditional. A few real pain points:
+
+- **Time-to-first-plot (TTFX).** Julia's compilation model means the first call to a function pays a compile cost. For a small script, the compile time can exceed the compute time. Mitigated by Julia 1.9+'s precompilation caches and by `PackageCompiler.jl` for sysimages, but it's still a real cost for throwaway scripts.
+- **Smaller ecosystem than Python.** Julia has ~12 000 registered packages; PyPI has ~500 000. For mainstream scientific computing the gap closes (Julia has strong stats, DL, PDE, probabilistic programming, autodiff). For niche domains, Python wins on package availability.
+- **Fewer StackOverflow answers.** When you hit an obscure bug, the second-hit search result exists in Python and doesn't in Julia. The Discourse forum is where you go instead — high signal-to-noise, but you're asking a live human rather than Googling.
+- **Debugger tooling.** `Debugger.jl` and VS Code's Julia debugger have improved steadily but remain less polished than Python's `pdb` or the Python-VS Code integration.
+
+Net: Julia wins when the algorithm isn't in the library yet, when the inner loop can't be vectorised, or when you want the type system to pick the algorithm. Python wins on ecosystem depth and tooling maturity. MATLAB is fine for teaching linear algebra specifically but priced for shops with site licences.
 
 ## What you lose by sticking with Python or MATLAB
 
-- **Python/NumPy**: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.
-- **MATLAB**: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.
+- **Python / NumPy.** Fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head whenever the algorithm isn't one call into `scipy.linalg`. You end up writing Cython or Numba to recover.
+- **MATLAB.** Good syntax, proprietary, slower than Julia, no proper package ecosystem (Add-Ons are not Pkg), licensing friction for students without a university seat.
 
-Neither is wrong for most applied work. The argument for Julia is: when the algorithm isn't in the library yet, you don't want to drop out of the language to write it.
+Neither is wrong for most applied work. The specific case for Julia here is: when you need to prototype an iterative solver, a custom preconditioner, a block-sparse data structure, or any algorithm where the inner loop matters — you don't want to drop out of the language to write it.
 
 ## Next
 
-→ [Lecture 2 · Vectors and matrices in Julia](02-vectors-matrices.qmd)
+→ [Lecture 2 · Vectors and matrices in Julia](02-vectors-matrices.qmd) — the type system you'll rely on: `Vector`, `Matrix`, views (`@views`), and how to read a Julia type signature when a stack trace blames one.
