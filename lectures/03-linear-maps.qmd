@@ -1,38 +1,145 @@
 ---
 title: "3 · Linear maps and matrix representations"
 subtitle: "From the abstract map to the concrete matrix, and back"
+description: "Linear maps between vector spaces and their matrix representations; the four fundamental subspaces; rank-nullity; diagonalisation — with Julia."
 ---
 
-::: {.callout-warning}
-### Status
-Draft outline — full content to follow.
-:::
+## What you'll get from this lecture
+
+By the end of this page you'll be able to:
+
+- State what a linear map is, and write down the matrix of a linear map once two bases are fixed.
+- Transform a matrix representation under a change of basis, and recognise diagonalisation as a special case.
+- Identify the four fundamental subspaces of a matrix and compute them in Julia.
+- Apply the rank–nullity theorem to constrain the dimensions of those subspaces.
 
 ## The two viewpoints
 
-Linear algebra has two faces: the **abstract** view (linear maps between vector spaces) and the **concrete** view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.
+Linear algebra has two faces: the **abstract** view — linear maps between vector spaces — and the **concrete** view — matrices of numbers, once you pick a basis. Working linear algebra moves between them constantly.
 
-- Given a basis $\{e_1, \ldots, e_n\}$ for $V$ and $\{f_1, \ldots, f_m\}$ for $W$, a linear map $T : V \to W$ is represented by an $m \times n$ matrix $[T]$ whose $j$-th column is the coordinates of $T e_j$ in the $\{f_i\}$ basis.
-- Change of basis on $V$ multiplies $[T]$ on the right by an invertible $n \times n$ matrix. Change of basis on $W$ multiplies on the left by invertible $m \times m$.
+A **linear map** $T : V \to W$ between real vector spaces satisfies
+$$
+T(\alpha u + \beta v) = \alpha T(u) + \beta T(v) \quad \text{for all } u, v \in V, \alpha, \beta \in \mathbb{R}.
+$$
+Everything that follows — matrices, rank, kernel, image — is a shadow cast by this definition once you choose coordinates.
 
-## Rank, image, kernel (quick definitions)
+## Matrix of a linear map
 
-- $\operatorname{Im}(T) = \{T v : v \in V\} \subseteq W$ is a subspace.
-- $\ker(T) = \{v \in V : T v = 0\} \subseteq V$ is a subspace.
-- **Rank–Nullity:** $\dim V = \dim \ker(T) + \dim \operatorname{Im}(T)$.
-
-In Julia:
+Fix a basis $\mathcal{B} = \{e_1, \ldots, e_n\}$ for $V$ and a basis $\mathcal{C} = \{f_1, \ldots, f_m\}$ for $W$. Each $T(e_j) \in W$ expands uniquely as
+$$
+T(e_j) = \sum_{i=1}^{m} a_{ij} f_i, \qquad j = 1, \ldots, n.
+$$
+Collecting the coefficients, the $m \times n$ matrix
+$$
+[T]_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{bmatrix} a_{11} & \cdots & a_{1n} \\ \vdots & & \vdots \\ a_{m1} & \cdots & a_{mn} \end{bmatrix}
+$$
+represents $T$ with respect to the two bases. The $j$-th *column* is the coordinate vector of $T(e_j)$ in $\mathcal{C}$. That's the memorable rule: **columns of the matrix = images of the basis vectors**.
 
 ```julia
-A = [1 2 3; 2 4 6; 1 1 1]
-rank(A)              # numerical rank — not the same as symbolic rank
-nullspace(A)         # basis for ker(A) — numerical, via SVD
+using LinearAlgebra
+
+# Example: rotation of ℝ² by 90° counter-clockwise, in the standard basis
+#   e1 = (1, 0) ↦ (0, 1) = 0·e1 + 1·e2
+#   e2 = (0, 1) ↦ (-1, 0) = -1·e1 + 0·e2
+R90 = [0 -1; 1 0]          # columns are the images of e1, e2
+R90 * [1.0, 0.0]            # [0, 1] — rotated e1
+R90 * [0.0, 1.0]            # [-1, 0] — rotated e2
 ```
 
-## Change of basis — worked example (to follow)
+## Change of basis
 
-A concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map's matrix is diagonal.
+Switch the basis of $V$ from $\mathcal{B}$ to $\mathcal{B}' = \{e_1', \ldots, e_n'\}$. Let $P$ be the matrix whose $j$-th column is $e_j'$ expressed in $\mathcal{B}$ (so $P$ is the *change-of-basis matrix from $\mathcal{B}'$ to $\mathcal{B}$*). Then
+$$
+[T]_{\mathcal{C} \leftarrow \mathcal{B}'} = [T]_{\mathcal{C} \leftarrow \mathcal{B}} \cdot P.
+$$
+If you also change the basis of $W$ from $\mathcal{C}$ to $\mathcal{C}'$ with change-of-basis matrix $Q$ (columns of $\mathcal{C}'$ in $\mathcal{C}$), then
+$$
+[T]_{\mathcal{C}' \leftarrow \mathcal{B}'} = Q^{-1} [T]_{\mathcal{C} \leftarrow \mathcal{B}} P.
+$$
+In the special case $V = W$, $\mathcal{B} = \mathcal{C}$, $\mathcal{B}' = \mathcal{C}'$, both $P$ and $Q$ coincide, and the formula collapses to
+$$
+[T]_{\mathcal{B}'} = P^{-1} [T]_{\mathcal{B}} P.
+$$
+This is **similarity transformation**. Two matrices are similar iff they represent the same linear map in different bases.
+
+**Diagonalisation is a special case.** A matrix $A$ is diagonalisable over $\mathbb{R}$ iff there is a basis of eigenvectors; then $P^{-1} A P = D$ with $D$ diagonal. The abstract fact (same map, different coordinates) and the concrete fact (eigendecomposition exists) are the *same statement*.
+
+```julia
+# A simple diagonalisable example: A has eigenvalues 1 and 3
+A = [2 1; 1 2]
+E = eigen(A)
+D = Diagonal(E.values)      # 2×2 diagonal
+P = E.vectors               # columns are eigenvectors
+P \ A * P                   # equals D up to floating-point noise
+```
+
+## The four fundamental subspaces
+
+For $A \in \mathbb{R}^{m \times n}$ with rank $r$, there are four linked subspaces (Strang's framework in *Linear Algebra and Its Applications*):
+
+| Subspace | Lives in | Dimension | Julia |
+|---|---|---|---|
+| $\operatorname{Col}(A) = \operatorname{Im}(A) = \{Ax : x \in \mathbb{R}^n\}$ | $\mathbb{R}^m$ | $r$ | columns corresponding to pivots of `A` |
+| $\operatorname{Row}(A) = \operatorname{Col}(A^\top)$ | $\mathbb{R}^n$ | $r$ | `transpose(A)`-based |
+| $\operatorname{Null}(A) = \ker(A) = \{x : Ax = 0\}$ | $\mathbb{R}^n$ | $n - r$ | `nullspace(A)` |
+| $\operatorname{Left-Null}(A) = \ker(A^\top)$ | $\mathbb{R}^m$ | $m - r$ | `nullspace(transpose(A))` |
+
+Orthogonality relations:
+$$
+\operatorname{Row}(A) \perp \operatorname{Null}(A) \text{ in } \mathbb{R}^n, \qquad \operatorname{Col}(A) \perp \operatorname{Left-Null}(A) \text{ in } \mathbb{R}^m.
+$$
+Each pair sums to the full space. Strang's "big picture" diagram makes this concrete: every vector in $\mathbb{R}^n$ splits uniquely into a row-space component and a null-space component; $A$ maps the first to $\operatorname{Col}(A)$ and the second to $0$.
+
+```julia
+A = [1 2 3; 2 4 6; 1 1 1]          # rank 2 (first two rows: second is 2× first)
+r = rank(A)                         # 2
+nullity = size(A, 2) - r            # 1 — one direction gets killed
+N = nullspace(A)                    # basis for ker(A), shape (3, 1)
+A * N                                # ≈ zero vector, up to floating-point noise
+```
+
+## Rank–nullity theorem
+
+For a linear map $T : V \to W$ with $\dim V = n$ finite:
+$$
+\boxed{\dim \ker(T) + \dim \operatorname{Im}(T) = n.}
+$$
+
+**Proof sketch.** Pick a basis $\{v_1, \ldots, v_k\}$ for $\ker(T)$ and extend to a basis $\{v_1, \ldots, v_k, u_1, \ldots, u_{n-k}\}$ of $V$. One shows $\{T(u_1), \ldots, T(u_{n-k})\}$ is a basis for $\operatorname{Im}(T)$: spanning by linearity, linear independence because any linear combination summing to zero pulls back through $T^{-1}$ into $\ker(T)$ and then into the trivial relation by independence of the $\{v_i\}$. $\square$
+
+**Operational consequence.** For $A \in \mathbb{R}^{m \times n}$: $\text{rank}(A) + \text{nullity}(A) = n$. If you know the rank, you know the nullity — and vice versa. In Julia, `rank(A)` gives $r$ via a numerical SVD-based threshold; `nullspace(A)` gives $n - r$ basis vectors.
+
+## Numerical rank is not symbolic rank
+
+A key wrinkle for computational linear algebra: `rank(A)` is based on counting singular values above a tolerance. A matrix that is symbolically rank-deficient can numerically look full-rank, or vice versa, depending on floating-point perturbations.
+
+```julia
+# Symbolic rank 1, numerical rank 1 — fine
+A = [1.0 2.0 3.0; 2.0 4.0 6.0]
+rank(A)                             # 1
+
+# Nearly rank-deficient — numerical rank depends on tolerance
+B = [1.0 1.0; 1.0 1.0 + 1e-15]
+rank(B)                             # 1 (within default atol)
+rank(B; atol=1e-20)                 # 2 (tighter threshold sees the perturbation)
+```
+
+See Trefethen & Bau, *Numerical Linear Algebra* (SIAM, 1997), for the full story on conditioning and the sensitivity of rank to perturbations.
+
+## Why the abstract viewpoint matters, even in Julia
+
+Three places where thinking "linear map, not matrix" sharpens the code:
+
+1. **Dispatch on structure, not storage.** `Symmetric(A)` doesn't copy data — it tags the same memory as representing a symmetric operator. The map didn't change; its representation did.
+2. **Linear operators that aren't matrices.** Discrete Fourier transforms, convolutions, projections onto subspaces — all linear maps you'd never store as a dense matrix. In Julia, `LinearMaps.jl` wraps them as *implicit* linear operators that `*`, `\`, and Krylov solvers consume without materialising the matrix.
+3. **Change of basis before decomposition.** Wavelet, polynomial, or Chebyshev bases change which basis a problem is "almost diagonal" in. Pick the right basis and the decomposition becomes trivial.
+
+## References
+
+- **Strang, Gilbert.** *Linear Algebra and Its Applications* (4th or 5th ed.). The four-subspaces picture is Chapter 3.
+- **Trefethen, Lloyd N. & David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. Lectures 1–5 cover the matrix-as-linear-map viewpoint in the numerical-analysis register.
+- **Boyd, Stephen & Lieven Vandenberghe.** *Introduction to Applied Linear Algebra*. Cambridge University Press. Free PDF + Julia companion: <https://web.stanford.edu/~boyd/vmls/>.
 
 ## Next
 
-→ [Lecture 4 · Four canonical decompositions](04-decompositions.qmd)
+→ [Lecture 4 · Four canonical decompositions](04-decompositions.qmd) — LU, QR, Cholesky, SVD, with the cost and stability trade-offs that tell you when each one is the right tool.

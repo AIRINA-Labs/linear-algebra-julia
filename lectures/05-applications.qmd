@@ -1,55 +1,203 @@
 ---
 title: "5 · Applications"
-subtitle: "Least squares, PCA, graph Laplacians, Markov chains"
+subtitle: "Least squares, PCA, graph Laplacians, Markov chains — four worked examples in Julia"
+description: "Four canonical applications of linear algebra worked end-to-end in Julia: least-squares regression with regularisation, PCA via SVD, spectral clustering with the graph Laplacian, and stationary distributions of Markov chains."
 ---
 
-::: {.callout-warning}
-### Status
-Draft outline — each application will get a full worked example + Julia implementation.
-:::
+## What you'll get from this lecture
+
+By the end of this page you'll be able to:
+
+- Solve a least-squares problem four ways in Julia, understand why they give the same (or different) answers, and use ridge regularisation on an ill-conditioned problem.
+- Compute PCA via SVD on a centred data matrix, interpret variance-explained, and project onto the top components.
+- Build a graph Laplacian from an adjacency matrix and use its spectrum for 2-way spectral clustering.
+- Find the stationary distribution of a Markov chain as a left eigenvector of the transition matrix.
+
+Each section has runnable Julia code and a pointer to the decomposition from [Lecture 4](04-decompositions.qmd) it leans on.
 
 ## 1. Least-squares regression
 
-Given $A \in \mathbb{R}^{m \times n}$ (predictors) and $y \in \mathbb{R}^m$ (responses), solve
+**The problem.** Given design matrix $A \in \mathbb{R}^{m \times n}$ (features) and target $y \in \mathbb{R}^m$, find
 $$
-\min_{x} \|A x - y\|_2^2.
+\hat x = \arg\min_x \|Ax - y\|_2^2.
 $$
-Closed form via normal equations (Cholesky) or via QR. Julia:
+
+**Closed-form solutions** — four equivalent ways:
 
 ```julia
-x̂ = A \ y    # Julia picks QR (or Cholesky if A'A is PD)
+using LinearAlgebra, Statistics
+
+m, n = 200, 5
+A = randn(m, n)
+y = A * randn(n) + 0.1 * randn(m)     # true signal + noise
+
+# (a) Backslash — Julia dispatches to QR for tall-and-thin full-rank A
+x_bs = A \ y
+
+# (b) Normal equations — form A'A, Cholesky-solve
+x_ne = (A' * A) \ (A' * y)
+
+# (c) QR directly
+F = qr(A)
+x_qr = F \ y                           # equivalent to A \ y here
+
+# (d) SVD / pseudoinverse — works even for rank-deficient A
+x_svd = pinv(A) * y
 ```
+
+All four agree to machine precision on this well-conditioned example. **They diverge on ill-conditioned problems** — normal equations square the condition number (see [Lecture 4](04-decompositions.qmd#qr-least-squares-and-orthogonal-change-of-basis)). The practical order of preference is **backslash → QR → SVD → normal equations** — i.e., use normal equations only when you've verified $A$ is well-conditioned or when forming $A^\top A$ is unavoidable for other reasons.
+
+**Ridge regression.** When $A$ is ill-conditioned or $m < n$, add a quadratic penalty:
+$$
+\hat x_\lambda = \arg\min_x \|Ax - y\|_2^2 + \lambda \|x\|_2^2 = (A^\top A + \lambda I)^{-1} A^\top y.
+$$
+Equivalently, solve the augmented least-squares $\min_x \|\tilde A x - \tilde y\|_2^2$ where $\tilde A = \begin{bmatrix} A \\ \sqrt{\lambda} I \end{bmatrix}$ and $\tilde y = \begin{bmatrix} y \\ 0 \end{bmatrix}$ — then plain QR gives the answer without squaring the condition number.
+
+```julia
+λ = 0.1
+Ã = vcat(A, sqrt(λ) * I(n))              # (m+n) × n
+ỹ = vcat(y, zeros(n))                     # (m+n)
+x_ridge = Ã \ ỹ                           # QR under the hood, stable
+```
+
+See Boyd & Vandenberghe, *Introduction to Applied Linear Algebra*, chapter on regularisation, for the geometric interpretation.
 
 ## 2. Principal Component Analysis
 
-Centre the columns of $X$, compute the SVD $X = U \Sigma V^T$, project onto the first $k$ right-singular vectors.
+**The problem.** Given a data matrix $X \in \mathbb{R}^{n \times d}$ with $n$ samples and $d$ features, find a low-dimensional representation that captures the most variance.
+
+**Recipe via SVD.**
+
+1. Centre each column: $X_c = X - \mathbf{1} \bar x^\top$, where $\bar x$ is the column-mean vector.
+2. SVD: $X_c = U \Sigma V^\top$.
+3. The $j$-th principal-component direction is the $j$-th column of $V$.
+4. The variance explained by component $j$ is $\sigma_j^2 / (n - 1)$.
+5. Project onto the top $k$ components: $\text{scores} = X_c V[:, 1:k]$.
 
 ```julia
-X_centred = X .- mean(X; dims=1)
-F = svd(X_centred)
-scores = X_centred * F.V[:, 1:k]    # k-dim PC projection
+using LinearAlgebra, Statistics, Random
+Random.seed!(1)
+
+# Toy dataset: 2 clusters in 10 dimensions
+n, d = 200, 10
+μ1, μ2 = randn(d), randn(d) .+ 3
+X = vcat(μ1' .+ 0.5 .* randn(n ÷ 2, d),
+         μ2' .+ 0.5 .* randn(n ÷ 2, d))
+
+# PCA
+Xc = X .- mean(X; dims=1)                 # centre
+F = svd(Xc)
+variance_explained = F.S .^ 2 ./ (n - 1)
+cum_var = cumsum(variance_explained) ./ sum(variance_explained)
+
+println("Variance explained by first 3 PCs: ",
+        round.(cum_var[1:3]; digits=3))
+
+scores = Xc * F.V[:, 1:2]                 # project onto top 2 PCs
 ```
 
-## 3. Graph Laplacians
+**Interpretation.** `cum_var[1]` being close to 1 means a single direction captures almost all variance — the data is nearly one-dimensional in the 10-dim ambient space. For the two-cluster toy above, cumulative variance jumps sharply at the first component.
 
-For a graph with adjacency matrix $W$ and degree matrix $D$, the Laplacian is $L = D - W$. Spectrum tells you about connectivity, bottlenecks, spectral clustering.
+**Why SVD and not `eigen(Xc' * Xc)`.** Forming $X_c^\top X_c$ squares the condition number of $X_c$. SVD computes the same decomposition directly on $X_c$ and is numerically preferred — the exact mirror of the least-squares-vs-normal-equations argument.
+
+See also `MultivariateStats.jl` for a packaged `fit(PCA, X)` interface if you'd rather not do the SVD manually.
+
+## 3. Graph Laplacian — spectral clustering
+
+**The problem.** Given a graph $G = (V, E)$ with symmetric non-negative adjacency $W$, cluster the vertices into $k$ groups so that within-cluster edge weight is maximised and between-cluster edge weight is minimised.
+
+**The Laplacian.** Let $D$ be the diagonal degree matrix with $D_{ii} = \sum_j W_{ij}$. The *unnormalised Laplacian* is
+$$
+L = D - W.
+$$
+Properties:
+
+- $L$ is symmetric, positive-semidefinite.
+- $L \mathbf{1} = 0$, so $0$ is always an eigenvalue with eigenvector the constant vector $\mathbf{1}$.
+- The *multiplicity* of eigenvalue 0 equals the number of connected components.
+- The eigenvector for the smallest *nonzero* eigenvalue (the Fiedler vector) encodes the "best" 2-way cut: vertices with positive entries in one cluster, negative in the other.
 
 ```julia
-using SparseArrays
-L = Diagonal(sum(W; dims=2)[:]) - W
-λ, V = eigen(Matrix(L))     # for small sparse graphs; use Arnoldi for large
+using LinearAlgebra, SparseArrays
+
+# A toy barbell graph: two 5-cliques connected by a single edge
+n = 10
+W = zeros(n, n)
+# first clique
+for i in 1:5, j in 1:5; i != j && (W[i, j] = 1.0); end
+# second clique
+for i in 6:10, j in 6:10; i != j && (W[i, j] = 1.0); end
+# bridge
+W[5, 6] = W[6, 5] = 1.0
+
+L = Diagonal(vec(sum(W; dims=2))) - W     # 10×10 Laplacian
+E = eigen(Symmetric(L))
+
+println("Smallest 3 eigenvalues: ", round.(E.values[1:3]; digits=3))
+fiedler = E.vectors[:, 2]                 # Fiedler vector = 2nd smallest eigval
+cluster = sign.(fiedler)                  # ±1 gives the 2-way cut
 ```
 
-## 4. Markov chains
+The sign of the Fiedler vector will cleanly separate vertices 1–5 from 6–10 — the two cliques — with the bridge edge straddling the cut.
 
-A stochastic matrix $P$ has a stationary distribution $\pi$ satisfying $\pi^T P = \pi^T$ — a left eigenvector with eigenvalue 1.
+**For $k > 2$ clusters**: stack the first $k$ nontrivial eigenvectors as columns of an $n \times k$ matrix and run k-means on its *rows*. The classical reference is von Luxburg's "A tutorial on spectral clustering" (*Statistics and Computing*, 17:395–416, 2007), and the normalised Laplacian $L_{\text{sym}} = I - D^{-1/2} W D^{-1/2}$ or $L_{\text{rw}} = I - D^{-1} W$ often behaves better than the unnormalised version on heterogeneous-degree graphs.
+
+**Large graphs.** For a sparse $W$ with $n \gg 10^3$, don't call `eigen` on the full matrix — use `KrylovKit.jl` or `Arpack.jl` to extract only the lowest-few eigenpairs via iterative methods (Lanczos / Arnoldi).
+
+## 4. Markov chains — stationary distributions
+
+**The problem.** A time-homogeneous Markov chain on states $\{1, \ldots, n\}$ with transition matrix $P \in \mathbb{R}^{n \times n}$ ($P_{ij} = \Pr(\text{next} = j \mid \text{current} = i)$, rows sum to 1) evolves as
+$$
+\pi_{t+1}^\top = \pi_t^\top P.
+$$
+The *stationary distribution* $\pi$ satisfies $\pi^\top P = \pi^\top$ with $\pi \ge 0$ and $\sum_i \pi_i = 1$ — a **left eigenvector** of $P$ with eigenvalue 1.
+
+**Perron–Frobenius theorem.** For an irreducible and aperiodic $P$ with strictly positive entries, the eigenvalue 1 is simple, has a unique strictly positive eigenvector (up to scaling), and is the largest eigenvalue in magnitude.
 
 ```julia
-F = eigen(P')
-idx = argmax(real(F.values))
-π = real(F.vectors[:, idx]); π ./= sum(π)
+using LinearAlgebra
+
+# A 3-state toy chain (rows sum to 1)
+P = [0.7 0.2 0.1;
+     0.1 0.6 0.3;
+     0.4 0.3 0.3]
+
+# Left eigenvector of P = right eigenvector of P'
+E = eigen(P')
+idx = argmax(real.(E.values))               # eigenvalue closest to 1
+π = real.(E.vectors[:, idx])
+π ./= sum(π)                                # normalise to a probability vector
+
+println("Stationary distribution: ", round.(π; digits=4))
+println("Check: ", round.(π' * P; digits=4), " should equal π")
 ```
+
+**Alternative via linear solve.** The stationary distribution also solves the linear system $\pi^\top (P - I) = 0$ with $\sum_i \pi_i = 1$. Replace one row of $P^\top - I$ with a row of ones and set the right-hand side to $e_1 = (1, 0, \ldots, 0)^\top$, then solve — a single linear system rather than a full eigendecomposition.
+
+```julia
+n = 3
+M = copy(P') - I(n)
+M[end, :] .= 1.0
+b = zeros(n); b[end] = 1.0
+π_linear = M \ b
+```
+
+**Why both methods matter.** The eigenvector route generalises to finding the top-$k$ dominant modes (useful when the chain is not fully mixing, or for near-reducible chains). The linear-solve route is faster for a single stationary distribution on a well-mixing chain. For *very* large chains — PageRank on the web graph — neither dense method scales; iterative methods (power iteration for the dominant eigenvector, or sparse linear solvers) are standard.
+
+## Three things these four applications share
+
+1. **A decomposition picks the right algorithm.** Least-squares wants QR or SVD, not normal equations. PCA wants SVD on the centred data, not `eigen` on the covariance. Graph clustering wants the smallest eigenvectors of a sparse symmetric matrix. Markov chains want the left eigenvector of a (usually small) dense matrix or a sparse linear solve.
+2. **Conditioning matters.** Each of these can be computed in several equivalent ways in exact arithmetic, but the floating-point versions differ in stability by orders of magnitude. The decomposition you pick *is* a numerical decision.
+3. **Julia's dispatch keeps the math readable.** `A \ b`, `svd(X)`, `eigen(P')` — the code reads like the mathematical object you'd write on a whiteboard. That is the main pedagogical case for Julia on this material.
+
+## References
+
+- **Boyd, Stephen & Lieven Vandenberghe.** *Introduction to Applied Linear Algebra* — least-squares and regularisation worked in a Julia companion. Free: <https://web.stanford.edu/~boyd/vmls/>.
+- **Trefethen, Lloyd N. & David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. Stability analysis of each of the above.
+- **Golub, Gene H. & Charles F. Van Loan.** *Matrix Computations* (4th ed.). Johns Hopkins, 2013. The reference for eigenvalue algorithms including sparse Krylov methods for large Laplacians.
+- **von Luxburg, Ulrike.** "A tutorial on spectral clustering." *Statistics and Computing*, 17:395–416, 2007. The canonical reference for the Laplacian and spectral clustering.
+- **MIT OCW 18.06 Linear Algebra** (Gilbert Strang). <https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/>. For the geometric intuition behind every application in this lecture.
 
 ## Next
 
-Return to [course home](../index.qmd) or start with [Lab 1 · Julia first contact](../labs/01-first-contact.qmd).
+Return to the [course home](../index.qmd), work through [Lab 1 — First contact](../labs/01-first-contact.qmd), or dive into the [12-exercise bank](../exercises.qmd).

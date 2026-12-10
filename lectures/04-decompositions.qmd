@@ -1,66 +1,173 @@
 ---
 title: "4 · Four canonical decompositions"
-subtitle: "LU, QR, Cholesky, SVD — what they are and when to use which"
+subtitle: "LU, QR, Cholesky, SVD — existence, cost, stability, when to use"
+description: "The four workhorse matrix factorisations of applied linear algebra, with their cost, numerical stability, and dispatch in Julia's LinearAlgebra standard library."
 ---
 
-::: {.callout-warning}
-### Status
-Draft outline — proofs + benchmarks to follow.
-:::
+## What you'll get from this lecture
 
-## LU: the general-purpose solver
+By the end of this page you'll be able to:
 
-For a square matrix $A$ (possibly needing partial pivoting), factor as $PA = LU$ with $P$ a permutation, $L$ unit lower triangular, $U$ upper triangular. Then $A x = b$ becomes two triangular solves.
+- State what each of LU, QR, Cholesky, SVD computes, and which problem it solves.
+- Quote the operation count for each on a dense $n \times n$ or $m \times n$ matrix.
+- Pick the right decomposition given the structure of the input matrix.
+- Recognise when forming the normal equations $A^\top A x = A^\top b$ is a numerical mistake, and QR or SVD is the correct choice.
+
+## LU — the general-purpose solver
+
+**What it is.** For a square $A \in \mathbb{R}^{n \times n}$, factor as
+$$
+P A = L U,
+$$
+with $P$ a permutation (from partial pivoting), $L$ unit lower triangular, $U$ upper triangular. Then $Ax = b$ reduces to two triangular solves: $Lz = Pb$, then $Ux = z$.
+
+**Cost.** $\frac{2}{3}n^3 + O(n^2)$ for the factorisation, $O(n^2)$ for each subsequent back-substitution. If you need to solve $Ax = b_k$ for many right-hand sides $b_k$, factor once and reuse.
+
+**Stability.** Partial pivoting (row interchange to put the largest pivot on top at each step) makes LU *backward stable in practice* on almost every problem encountered, though the worst case grows exponentially (Wilkinson's example). Full pivoting — permute rows and columns — is stable but rarely used because partial pivoting is good enough and faster. See Trefethen & Bau, *Numerical Linear Algebra*, Lectures 20–22, for the full stability analysis.
+
+**Julia.**
 
 ```julia
-F = lu(A)                    # returns an LU factorisation object
-x = F \ b                    # reuses the factorisation
+using LinearAlgebra
+
+A = randn(1000, 1000)
+b = randn(1000)
+
+F = lu(A)                    # LU with partial pivoting; returns an LU{Float64, Matrix{Float64}}
+x = F \ b                    # fast — reuses the factorisation
+F.L, F.U, F.P                # access the factors; F.P is a permutation matrix
 ```
 
-**When to prefer**: general dense square systems, when $A$ has no particular structure.
+**When to use.** General dense square systems with no particular structure. If $A$ is symmetric positive-definite, Cholesky is faster. If $A$ is rectangular or rank-deficient, use QR or SVD.
 
-## QR: least squares, orthogonal change of basis
+## QR — least squares and orthogonal change of basis
 
-Factor $A = QR$ with $Q$ orthogonal (columns orthonormal), $R$ upper triangular. Especially useful for rectangular $A$ — least-squares $\min \|A x - b\|_2$ becomes $R x = Q^T b$.
+**What it is.** For $A \in \mathbb{R}^{m \times n}$ with $m \ge n$, factor as
+$$
+A = Q R,
+$$
+with $Q \in \mathbb{R}^{m \times n}$ having orthonormal columns ($Q^\top Q = I_n$) and $R \in \mathbb{R}^{n \times n}$ upper triangular. This is the *thin* (or "economy") QR. The *full* QR extends $Q$ to an $m \times m$ orthogonal matrix.
+
+**Algorithms.** Two main routes:
+- **Householder reflections** (`qr(A)` default): numerically stable, $2mn^2 - \frac{2}{3}n^3$ flops.
+- **Modified Gram–Schmidt**: cheaper per step but loses orthogonality on ill-conditioned $A$; not used in production LAPACK.
+
+**Why QR for least squares.** The least-squares problem $\min_x \|Ax - b\|^2$ with $A$ tall-and-thin ($m > n$, full column rank) reduces to $R x = Q^\top b$ — a single back-substitution. The *normal equations* $A^\top A x = A^\top b$ give the same answer in principle but form $A^\top A$, which has condition number $\kappa(A^\top A) = \kappa(A)^2$. For $\kappa(A) = 10^8$ (borderline ill-conditioned) and double precision, normal equations lose 16 digits; QR loses 8. See Trefethen & Bau Lecture 19 or the exercise in Lecture 5 of this course for the derivation.
+
+**Julia.**
 
 ```julia
-F = qr(A)                    # thin QR for rectangular A
-x = F \ b                    # solves least squares
+m, n = 500, 50
+A = randn(m, n)
+b = randn(m)
+
+F = qr(A)                    # thin QR by default for tall-and-thin A
+x_ls = F \ b                 # least-squares solution
+# Equivalent: A \ b also dispatches to QR here
+
+# Explicit Q and R
+Q = Matrix(F.Q)              # m×n with orthonormal columns
+R = F.R                      # n×n upper triangular
 ```
 
-**When to prefer**: least-squares, overdetermined systems, when $A$ is tall-and-thin.
+**When to use.** Least-squares with full-rank $A$. Over-determined systems. Any time $A$ is rectangular and you don't need the pseudoinverse.
 
-## Cholesky: symmetric positive-definite systems
+## Cholesky — symmetric positive-definite systems
 
-For $A$ symmetric positive-definite, $A = L L^T$ with $L$ lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.
+**What it is.** For $A \in \mathbb{R}^{n \times n}$ symmetric and positive-definite (all eigenvalues $> 0$), there is a unique lower-triangular $L$ with positive diagonal such that
+$$
+A = L L^\top.
+$$
+Half the work of LU: a single triangular factor instead of two, and no pivoting needed.
+
+**Cost.** $\frac{1}{3}n^3 + O(n^2)$ for the factorisation — half of LU. Triangular solves after factorisation: $O(n^2)$ each.
+
+**Stability.** Cholesky is *unconditionally backward stable* when it applies. If the algorithm fails (encounters a negative pivot), that is itself a certificate that $A$ is not positive-definite.
+
+**Julia.**
 
 ```julia
-F = cholesky(Symmetric(A))   # mark A as symmetric so Julia picks Cholesky
-x = F \ b
+# Build a symmetric positive-definite matrix
+A = randn(100, 100)
+A = A' * A + 100I            # (A'A) is at least PSD; + 100I makes it SPD
+
+F = cholesky(Symmetric(A))   # tag A as symmetric so dispatch finds Cholesky
+x = F \ b                    # triangular solve
+
+F.L                          # the lower-triangular factor
+F.U                          # equivalently the upper-triangular (= L')
 ```
 
-**When to prefer**: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.
+**When to use.** Covariance matrices, Gram matrices $A^\top A$, PDE stiffness matrices, and any symmetric positive-definite system. If you suspect PD but aren't sure, wrap in `cholesky(Symmetric(A); check=false)` and inspect the result.
 
-## SVD: the universal screwdriver
+## SVD — the universal screwdriver
 
-$A = U \Sigma V^T$ with $U, V$ orthogonal and $\Sigma$ diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.
+**What it is.** For any $A \in \mathbb{R}^{m \times n}$, the singular value decomposition
+$$
+A = U \Sigma V^\top
+$$
+with $U \in \mathbb{R}^{m \times m}$ orthogonal, $V \in \mathbb{R}^{n \times n}$ orthogonal, and $\Sigma$ a non-negative "diagonal" matrix of singular values $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$. Existence is unconditional — the SVD exists for every matrix, including rank-deficient, rectangular, and complex-valued ones.
+
+**Cost.** $O(mn \cdot \min(m, n))$ — roughly $4mn^2 + 8n^3$ for the "thin" SVD with $m \ge n$. Three to five times more expensive than QR.
+
+**Eckart–Young theorem.** Truncating to the top $k$ singular triplets, $A_k = \sum_{i=1}^k \sigma_i u_i v_i^\top$, gives the *optimal* rank-$k$ approximation in both the spectral and Frobenius norm. This is the mathematical basis of PCA, image compression, latent-semantic indexing, and every "take the top few components" reduction you'll meet.
+
+**Julia.**
 
 ```julia
+A = randn(200, 50)
 F = svd(A)
-x = F.V * (F.S .\ (F.U' * b))   # Moore–Penrose pseudoinverse × b, or just use pinv(A) * b
+
+F.U                           # m × min(m,n), orthogonal
+F.S                           # vector of singular values (not a matrix)
+F.V                           # n × min(m,n), orthogonal
+F.Vt                          # F.V' — the right-singular vectors as rows
+
+# Rank-k truncation (k = 5 here) — optimal low-rank approximation
+k = 5
+A_rank_k = F.U[:, 1:k] * Diagonal(F.S[1:k]) * F.Vt[1:k, :]
 ```
 
-**When to prefer**: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.
+**Pseudoinverse.** The Moore–Penrose pseudoinverse $A^+ = V \Sigma^+ U^\top$ (where $\Sigma^+$ inverts the nonzero singular values and transposes) is one call: `pinv(A)`. It solves rank-deficient least-squares by returning the minimum-norm solution.
 
-## Quick selection rule
+**When to use.** Rank-deficient or near-rank-deficient problems. PCA and dimensionality reduction. When you need the condition number $\kappa(A) = \sigma_{\max} / \sigma_{\min}$. When you don't know the rank in advance and need to inspect singular values to decide.
 
-| If $A$ is… | Use |
-|---|---|
-| Square, general | LU |
-| Tall-and-thin, full rank | QR |
-| Symmetric positive-definite | Cholesky |
-| Rank-deficient or need low-rank approx | SVD |
+## Side-by-side
+
+| Decomposition | Shape of $A$ | Cost | Backward stable? | When to pick |
+|---|---|---|---|---|
+| **LU** with partial pivoting | $n \times n$, general | $\tfrac{2}{3}n^3$ | yes (in practice) | general dense square systems |
+| **QR** (Householder) | $m \times n$, $m \ge n$ | $2mn^2 - \tfrac{2}{3}n^3$ | yes | least squares, overdetermined |
+| **Cholesky** | $n \times n$, symmetric PD | $\tfrac{1}{3}n^3$ | yes (unconditionally) | SPD systems — half the work of LU |
+| **SVD** | any $m \times n$ | $O(mn \cdot \min(m, n))$ | yes | rank-deficient, PCA, low-rank |
+
+## A note on Julia's `factorize` and `\`
+
+If you don't want to think about which factorisation to pick, `factorize(A)` inspects $A$'s structure and returns the appropriate factorisation. The backslash operator `A \ b` uses this under the hood:
+
+```julia
+F = factorize(A)              # dispatches on type and content: LU / QR / Cholesky / SVD
+F \ b                          # solve using the stored factors
+
+A \ b                          # equivalent in one line
+```
+
+For performance-critical loops where you solve $Ax = b_k$ for many right-hand sides, hoist the factorisation out:
+
+```julia
+F = factorize(A)              # factorise once — expensive
+xs = [F \ b for b in bs]      # reuse the factors — cheap per solve
+```
+
+This separation (factorise expensively, solve cheaply) is the main reason to think about *which* factorisation at all — otherwise `A \ b` just works.
+
+## References
+
+- **Trefethen, Lloyd N. & David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. The reference. Each decomposition gets several lectures covering existence, algorithms, cost, and stability.
+- **Golub, Gene H. & Charles F. Van Loan.** *Matrix Computations* (4th ed.). Johns Hopkins University Press, 2013. The encyclopedia; reach for it when a specialised decomposition isn't working.
+- **Boyd, Stephen & Lieven Vandenberghe.** *Introduction to Applied Linear Algebra*. Cambridge University Press. Free PDF with Julia companion: <https://web.stanford.edu/~boyd/vmls/>. Chapters 10–14 cover least-squares and QR with worked examples in Julia.
+- **Julia LinearAlgebra standard-library manual.** <https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/>. The authoritative API reference.
 
 ## Next
 
-→ [Lecture 5 · Applications](05-applications.qmd)
+→ [Lecture 5 · Applications](05-applications.qmd) — least-squares regression, PCA, graph Laplacians, and Markov chains worked end-to-end in Julia.
