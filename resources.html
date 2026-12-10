@@ -536,6 +536,11 @@ window.Quarto = {
    
   <ul>
   <li><a href="#canonical-textbooks" id="toc-canonical-textbooks" class="nav-link active" data-scroll-target="#canonical-textbooks">Canonical textbooks</a></li>
+  <li><a href="#learning-julia-official-starting-points" id="toc-learning-julia-official-starting-points" class="nav-link" data-scroll-target="#learning-julia-official-starting-points">Learning Julia — official starting points</a></li>
+  <li><a href="#mit-courses-using-julia" id="toc-mit-courses-using-julia" class="nav-link" data-scroll-target="#mit-courses-using-julia">MIT courses using Julia</a></li>
+  <li><a href="#pluto.jl-interactive-teaching-notebooks" id="toc-pluto.jl-interactive-teaching-notebooks" class="nav-link" data-scroll-target="#pluto.jl-interactive-teaching-notebooks">Pluto.jl — interactive teaching notebooks</a></li>
+  <li><a href="#video-courses-official-julialang-youtube-channel" id="toc-video-courses-official-julialang-youtube-channel" class="nav-link" data-scroll-target="#video-courses-official-julialang-youtube-channel">Video courses (official JuliaLang YouTube channel)</a></li>
+  <li><a href="#community-and-supplementary-pointers" id="toc-community-and-supplementary-pointers" class="nav-link" data-scroll-target="#community-and-supplementary-pointers">Community and supplementary pointers</a></li>
   <li><a href="#julia-ecosystem-for-linear-algebra" id="toc-julia-ecosystem-for-linear-algebra" class="nav-link" data-scroll-target="#julia-ecosystem-for-linear-algebra">Julia ecosystem for linear algebra</a></li>
   <li><a href="#related-courses-on-the-airina-catalogue" id="toc-related-courses-on-the-airina-catalogue" class="nav-link" data-scroll-target="#related-courses-on-the-airina-catalogue">Related courses on the AIRINA catalogue</a></li>
   <li><a href="#suggested-exercises-end-of-each-lecture-build-up" id="toc-suggested-exercises-end-of-each-lecture-build-up" class="nav-link" data-scroll-target="#suggested-exercises-end-of-each-lecture-build-up">Suggested exercises (end of each lecture, build up)</a></li>
@@ -573,6 +578,81 @@ window.Quarto = {
 <li><strong>Strang, <em>Linear Algebra and Its Applications</em></strong>. Classic; strong geometric intuition.</li>
 <li><strong>Trefethen &amp; Bau, <em>Numerical Linear Algebra</em></strong>. The reference for conditioning, stability, iterative methods.</li>
 <li><strong>Golub &amp; Van Loan, <em>Matrix Computations</em></strong>. The encyclopedia. Reach for it when a specialised decomposition isn’t working.</li>
+</ul>
+</section>
+<section id="learning-julia-official-starting-points" class="level2">
+<h2 class="anchored" data-anchor-id="learning-julia-official-starting-points">Learning Julia — official starting points</h2>
+<p>If Julia itself is new to you, these are the canonical free resources. Start with the manual, then branch into whichever format you learn best from.</p>
+<ul>
+<li><strong>Julia manual — Getting started.</strong> <a href="https://docs.julialang.org/en/v1/manual/getting-started/" class="uri">https://docs.julialang.org/en/v1/manual/getting-started/</a>. The official guide; worth reading cover-to-cover for any serious user.</li>
+<li><strong>Official Julia learning hub.</strong> <a href="https://julialang.org/learning/" class="uri">https://julialang.org/learning/</a>. Curated collection of video courses, written tutorials, books, and Pluto notebooks maintained by JuliaLang.</li>
+<li><strong>Exercism — Julia track.</strong> <a href="https://exercism.org/tracks/julia" class="uri">https://exercism.org/tracks/julia</a>. Learn by solving curated exercises with mentor feedback.</li>
+<li><strong>ModernJuliaWorkflows.</strong> <a href="https://modernjuliaworkflows.github.io/" class="uri">https://modernjuliaworkflows.github.io/</a>. Productive Julia development patterns; the second thing to read after the manual once the basics are comfortable.</li>
+</ul>
+</section>
+<section id="mit-courses-using-julia" class="level2">
+<h2 class="anchored" data-anchor-id="mit-courses-using-julia">MIT courses using Julia</h2>
+<p>Three MIT courses are directly parallel to the material here. The <code>mitmath</code> organisation on GitHub hosts their Julia-specific course materials.</p>
+<ul>
+<li><strong>18.S191 — Introduction to Computational Thinking</strong> (Alan Edelman &amp; David Sanders). Interactive course using Pluto notebooks; covers image processing, dynamical systems, ODE modelling, and applied linear algebra. Video playlist: <a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6T56GkMHEdSrjCCheNuEwI0" class="uri">https://www.youtube.com/playlist?list=PLP8iPy9hna6T56GkMHEdSrjCCheNuEwI0</a>.</li>
+<li><strong>18.06 / 18.C06 — Linear Algebra</strong> (Gilbert Strang; Alan Edelman). The reference course. Julia-specific setup materials at the MIT math Julia repository.</li>
+<li><strong>18.335 — Introduction to Numerical Methods</strong> (Steven G. Johnson and others). Companion course on conditioning, stability, and iterative solvers.</li>
+</ul>
+<p>Materials for all of these — cheatsheets, intro presentations, the canonical <code>Tutorial.ipynb</code>, setup guides — live in the <strong>MIT math Julia repository</strong>: <a href="https://github.com/mitmath/julia-mit" class="uri">https://github.com/mitmath/julia-mit</a>. The repository explicitly supports courses 18.06, 18.065, 18.303, 18.330, 18.335, 18.337, and 18.338.</p>
+</section>
+<section id="pluto.jl-interactive-teaching-notebooks" class="level2">
+<h2 class="anchored" data-anchor-id="pluto.jl-interactive-teaching-notebooks">Pluto.jl — interactive teaching notebooks</h2>
+<ul>
+<li><strong>Pluto.jl.</strong> <a href="https://plutojl.org/" class="uri">https://plutojl.org/</a>. Reactive notebook environment designed for teaching: variables flow between cells and the display auto-updates. Install with <code>using Pluto; Pluto.run()</code>.</li>
+<li><strong>Featured notebook gallery.</strong> <a href="https://featured.plutojl.org/" class="uri">https://featured.plutojl.org/</a>. Curated interactive demos; several — convolution filters, the Collatz conjecture, structure of language — are directly linear-algebra-flavoured.</li>
+</ul>
+</section>
+<section id="video-courses-official-julialang-youtube-channel" class="level2">
+<h2 class="anchored" data-anchor-id="video-courses-official-julialang-youtube-channel">Video courses (official JuliaLang YouTube channel)</h2>
+<p>Several free, instructor-led Julia courses — all linked from the <a href="https://julialang.org/learning/">learning hub</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Course</th>
+<th>Instructor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6Qpx0MgGyElJ5qFlaIXYf1R">Julia for Nervous Beginners</a></td>
+<td>Dr Henri Laurie</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6QuDTt11Xxonnfal91JhqjO">Julia for Data Science</a></td>
+<td>Dr Huda Nassar</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6SGnG3FcHlYhdWWrZE7nNEx">Intro to DataFrames.jl</a></td>
+<td>Bogumił Kamiński</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6Q58n470P1oo7WX1fNZxneG">Computational Modeling (COVID-19)</a></td>
+<td>Alan Edelman &amp; David Sanders</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.youtube.com/playlist?list=PLP8iPy9hna6QPqk4N8eBk0oXzLrLbOtTA">Decision Making Under Uncertainty</a></td>
+<td>Robert Moss</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.youtube.com/playlist?list=PLUAq6xQKFgGr39PiyrPk_C9dhBKvWcjUA">High Performance Computing in Julia</a></td>
+<td>Dr Jamie Mair</td>
+</tr>
+</tbody>
+</table>
+<p>The HPC playlist in particular is a strong follow-on to this course once the single-core material feels comfortable.</p>
+</section>
+<section id="community-and-supplementary-pointers" class="level2">
+<h2 class="anchored" data-anchor-id="community-and-supplementary-pointers">Community and supplementary pointers</h2>
+<ul>
+<li><strong>Julia community hub.</strong> <a href="https://julialang.org/community/" class="uri">https://julialang.org/community/</a>.</li>
+<li><strong>Discourse forum.</strong> <a href="https://discourse.julialang.org/" class="uri">https://discourse.julialang.org/</a>. The canonical Q&amp;A venue; searchable, high signal-to-noise.</li>
+<li><strong>Julia Slack.</strong> Invite link at <a href="https://julialang.org/slack/" class="uri">https://julialang.org/slack/</a>.</li>
+<li><strong>Julia_lang-Guide</strong> (Mike Royal, CC BY 4.0). <a href="https://github.com/mikeroyal/Julia_lang-Guide" class="uri">https://github.com/mikeroyal/Julia_lang-Guide</a>. Community-maintained annotated directory of tools, libraries, and frameworks across the Julia ecosystem. It is a curated directory rather than original pedagogy — useful when you need to find a package for a specific purpose.</li>
 </ul>
 </section>
 <section id="julia-ecosystem-for-linear-algebra" class="level2">
@@ -1249,36 +1329,82 @@ window.Quarto = {
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Trefethen &amp; Bau, *Numerical Linear Algebra***. The reference for conditioning, stability, iterative methods.</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Golub &amp; Van Loan, *Matrix Computations***. The encyclopedia. Reach for it when a specialised decomposition isn't working.</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Julia ecosystem for linear algebra</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Learning Julia — official starting points</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Package <span class="pp">|</span> What for <span class="pp">|</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`LinearAlgebra`</span> (stdlib) <span class="pp">|</span> Everything in this course <span class="pp">|</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`SparseArrays`</span> (stdlib) <span class="pp">|</span> Sparse matrices, sparse LU/QR/Cholesky <span class="pp">|</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`StaticArrays`</span> <span class="pp">|</span> Tiny fixed-size matrices (3×3 rotations etc.); ~10× faster for small sizes <span class="pp">|</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`IterativeSolvers.jl`</span> <span class="pp">|</span> CG, GMRES, BiCGStab, Krylov methods <span class="pp">|</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`LowRankApprox.jl`</span> <span class="pp">|</span> Randomised SVD, randomised QR <span class="pp">|</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`Arpack.jl`</span> <span class="pp">|</span> Eigenvalue computations for sparse / large matrices <span class="pp">|</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`BenchmarkTools.jl`</span> <span class="pp">|</span> Reliable microbenchmarks <span class="pp">|</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">## Related courses on the AIRINA catalogue</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Numerical Analysis</span><span class="co">](https://airina-labs.github.io/courses/academic/analyse-numerique/)</span> — root-finding, interpolation, ODEs; the sister methods course</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Optimisation Convexe</span><span class="co">](https://airina-labs.github.io/courses/applied/optimisation-convexe/)</span> — least-squares' convex-optimisation parent</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Machine Learning</span><span class="co">](https://airina-labs.github.io/courses/applied/apprentissage-automatique/)</span> — downstream applications of least-squares and SVD</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">## Suggested exercises (end of each lecture, build up)</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Matrix construction.** Build a $5 \times 5$ symmetric positive-definite matrix with eigenvalues $1, 2, 3, 4, 5$ exactly. (Hint: <span class="in">`Q * Diagonal(λ) * Q'`</span> with <span class="in">`Q`</span> orthogonal.)</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Decomposition dispatch.** Time <span class="in">`A \ b`</span> for <span class="in">`A`</span> as (a) random square, (b) <span class="in">`Symmetric(A' * A + I)`</span>, (c) <span class="in">`SparseMatrixCSC`</span>. Explain the gap.</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Rank-deficient least squares.** Construct an $A$ with rank 2 in $\mathbb{R}^{100 \times 5}$. Show that <span class="in">`A \ b`</span> picks a specific solution (pseudoinverse); verify it has minimum norm among all solutions.</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Spectral clustering.** Build the graph Laplacian of a two-moons point cloud. Spectrally cluster using the eigenvectors for the two smallest nonzero eigenvalues.</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="fu">## Datasets to practice on</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`RDatasets.jl`</span> — classic datasets (<span class="in">`iris`</span>, <span class="in">`boston`</span>) for regression practice</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`MLDatasets.jl`</span> — MNIST, CIFAR-10 for PCA / low-rank experiments</span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Your own data — bring a <span class="in">`.csv`</span>; <span class="in">`CSV.jl`</span> + <span class="in">`DataFrames.jl`</span> will load it in two lines.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>If Julia itself is new to you, these are the canonical free resources. Start with the manual, then branch into whichever format you learn best from.</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Julia manual — Getting started.** <span class="ot">&lt;https://docs.julialang.org/en/v1/manual/getting-started/&gt;</span>. The official guide; worth reading cover-to-cover for any serious user.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Official Julia learning hub.** <span class="ot">&lt;https://julialang.org/learning/&gt;</span>. Curated collection of video courses, written tutorials, books, and Pluto notebooks maintained by JuliaLang.</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Exercism — Julia track.** <span class="ot">&lt;https://exercism.org/tracks/julia&gt;</span>. Learn by solving curated exercises with mentor feedback.</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**ModernJuliaWorkflows.** <span class="ot">&lt;https://modernjuliaworkflows.github.io/&gt;</span>. Productive Julia development patterns; the second thing to read after the manual once the basics are comfortable.</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## MIT courses using Julia</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>Three MIT courses are directly parallel to the material here. The <span class="in">`mitmath`</span> organisation on GitHub hosts their Julia-specific course materials.</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**18.S191 — Introduction to Computational Thinking** (Alan Edelman &amp; David Sanders). Interactive course using Pluto notebooks; covers image processing, dynamical systems, ODE modelling, and applied linear algebra. Video playlist: <span class="ot">&lt;https://www.youtube.com/playlist?list=PLP8iPy9hna6T56GkMHEdSrjCCheNuEwI0&gt;</span>.</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**18.06 / 18.C06 — Linear Algebra** (Gilbert Strang; Alan Edelman). The reference course. Julia-specific setup materials at the MIT math Julia repository.</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**18.335 — Introduction to Numerical Methods** (Steven G. Johnson and others). Companion course on conditioning, stability, and iterative solvers.</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>Materials for all of these — cheatsheets, intro presentations, the canonical <span class="in">`Tutorial.ipynb`</span>, setup guides — live in the **MIT math Julia repository**: <span class="ot">&lt;https://github.com/mitmath/julia-mit&gt;</span>. The repository explicitly supports courses 18.06, 18.065, 18.303, 18.330, 18.335, 18.337, and 18.338.</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pluto.jl — interactive teaching notebooks</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Pluto.jl.** <span class="ot">&lt;https://plutojl.org/&gt;</span>. Reactive notebook environment designed for teaching: variables flow between cells and the display auto-updates. Install with <span class="in">`using Pluto; Pluto.run()`</span>.</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Featured notebook gallery.** <span class="ot">&lt;https://featured.plutojl.org/&gt;</span>. Curated interactive demos; several — convolution filters, the Collatz conjecture, structure of language — are directly linear-algebra-flavoured.</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="fu">## Video courses (official JuliaLang YouTube channel)</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>Several free, instructor-led Julia courses — all linked from the <span class="co">[</span><span class="ot">learning hub</span><span class="co">](https://julialang.org/learning/)</span>.</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Course <span class="pp">|</span> Instructor <span class="pp">|</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">Julia for Nervous Beginners</span><span class="co">](https://www.youtube.com/playlist?list=PLP8iPy9hna6Qpx0MgGyElJ5qFlaIXYf1R)</span> <span class="pp">|</span> Dr Henri Laurie <span class="pp">|</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">Julia for Data Science</span><span class="co">](https://www.youtube.com/playlist?list=PLP8iPy9hna6QuDTt11Xxonnfal91JhqjO)</span> <span class="pp">|</span> Dr Huda Nassar <span class="pp">|</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">Intro to DataFrames.jl</span><span class="co">](https://www.youtube.com/playlist?list=PLP8iPy9hna6SGnG3FcHlYhdWWrZE7nNEx)</span> <span class="pp">|</span> Bogumił Kamiński <span class="pp">|</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">Computational Modeling (COVID-19)</span><span class="co">](https://www.youtube.com/playlist?list=PLP8iPy9hna6Q58n470P1oo7WX1fNZxneG)</span> <span class="pp">|</span> Alan Edelman &amp; David Sanders <span class="pp">|</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">Decision Making Under Uncertainty</span><span class="co">](https://www.youtube.com/playlist?list=PLP8iPy9hna6QPqk4N8eBk0oXzLrLbOtTA)</span> <span class="pp">|</span> Robert Moss <span class="pp">|</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="co">[</span><span class="ot">High Performance Computing in Julia</span><span class="co">](https://www.youtube.com/playlist?list=PLUAq6xQKFgGr39PiyrPk_C9dhBKvWcjUA)</span> <span class="pp">|</span> Dr Jamie Mair <span class="pp">|</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>The HPC playlist in particular is a strong follow-on to this course once the single-core material feels comfortable.</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="fu">## Community and supplementary pointers</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Julia community hub.** <span class="ot">&lt;https://julialang.org/community/&gt;</span>.</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Discourse forum.** <span class="ot">&lt;https://discourse.julialang.org/&gt;</span>. The canonical Q&amp;A venue; searchable, high signal-to-noise.</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Julia Slack.** Invite link at <span class="ot">&lt;https://julialang.org/slack/&gt;</span>.</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Julia_lang-Guide** (Mike Royal, CC BY 4.0). <span class="ot">&lt;https://github.com/mikeroyal/Julia_lang-Guide&gt;</span>. Community-maintained annotated directory of tools, libraries, and frameworks across the Julia ecosystem. It is a curated directory rather than original pedagogy — useful when you need to find a package for a specific purpose.</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## Julia ecosystem for linear algebra</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Package <span class="pp">|</span> What for <span class="pp">|</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`LinearAlgebra`</span> (stdlib) <span class="pp">|</span> Everything in this course <span class="pp">|</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`SparseArrays`</span> (stdlib) <span class="pp">|</span> Sparse matrices, sparse LU/QR/Cholesky <span class="pp">|</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`StaticArrays`</span> <span class="pp">|</span> Tiny fixed-size matrices (3×3 rotations etc.); ~10× faster for small sizes <span class="pp">|</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`IterativeSolvers.jl`</span> <span class="pp">|</span> CG, GMRES, BiCGStab, Krylov methods <span class="pp">|</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`LowRankApprox.jl`</span> <span class="pp">|</span> Randomised SVD, randomised QR <span class="pp">|</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`Arpack.jl`</span> <span class="pp">|</span> Eigenvalue computations for sparse / large matrices <span class="pp">|</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`BenchmarkTools.jl`</span> <span class="pp">|</span> Reliable microbenchmarks <span class="pp">|</span></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a><span class="fu">## Related courses on the AIRINA catalogue</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Numerical Analysis</span><span class="co">](https://airina-labs.github.io/courses/academic/analyse-numerique/)</span> — root-finding, interpolation, ODEs; the sister methods course</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Optimisation Convexe</span><span class="co">](https://airina-labs.github.io/courses/applied/optimisation-convexe/)</span> — least-squares' convex-optimisation parent</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Machine Learning</span><span class="co">](https://airina-labs.github.io/courses/applied/apprentissage-automatique/)</span> — downstream applications of least-squares and SVD</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## Suggested exercises (end of each lecture, build up)</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Matrix construction.** Build a $5 \times 5$ symmetric positive-definite matrix with eigenvalues $1, 2, 3, 4, 5$ exactly. (Hint: <span class="in">`Q * Diagonal(λ) * Q'`</span> with <span class="in">`Q`</span> orthogonal.)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Decomposition dispatch.** Time <span class="in">`A \ b`</span> for <span class="in">`A`</span> as (a) random square, (b) <span class="in">`Symmetric(A' * A + I)`</span>, (c) <span class="in">`SparseMatrixCSC`</span>. Explain the gap.</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Rank-deficient least squares.** Construct an $A$ with rank 2 in $\mathbb{R}^{100 \times 5}$. Show that <span class="in">`A \ b`</span> picks a specific solution (pseudoinverse); verify it has minimum norm among all solutions.</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Spectral clustering.** Build the graph Laplacian of a two-moons point cloud. Spectrally cluster using the eigenvectors for the two smallest nonzero eigenvalues.</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a><span class="fu">## Datasets to practice on</span></span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`RDatasets.jl`</span> — classic datasets (<span class="in">`iris`</span>, <span class="in">`boston`</span>) for regression practice</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`MLDatasets.jl`</span> — MNIST, CIFAR-10 for PCA / low-rank experiments</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Your own data — bring a <span class="in">`.csv`</span>; <span class="in">`CSV.jl`</span> + <span class="in">`DataFrames.jl`</span> will load it in two lines.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

@@ -622,11 +622,35 @@ window.Quarto = {
 </section>
 <section id="how-to-use-this-site" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-use-this-site">How to use this site</h2>
-<ul>
-<li><strong>Lectures</strong> cover the mathematics with figures and small Julia snippets illustrating each definition.</li>
-<li><strong>Labs</strong> are runnable Julia notebooks — each one builds a reusable utility (a least-squares solver, a PCA pipeline, a Markov-chain simulator).</li>
-<li><strong>Resources</strong> collects canonical references and the Julia ecosystem for numerical linear algebra.</li>
-</ul>
+<div class="step-cards">
+<div class="step-card">
+<span class="step-num">1</span>
+<h3 class="anchored">
+Lectures
+</h3>
+<p>
+Mathematical content with figures, proofs, and small illustrative computations.
+</p>
+</div>
+<div class="step-card">
+<span class="step-num">2</span>
+<h3 class="anchored">
+Labs
+</h3>
+<p>
+Runnable notebooks you can re-use on your own data.
+</p>
+</div>
+<div class="step-card">
+<span class="step-num">3</span>
+<h3 class="anchored">
+Exercises
+</h3>
+<p>
+Twelve problems with solutions — click <em>Random exercise</em> for a shuffled draw.
+</p>
+</div>
+</div>
 </section>
 <section id="lectures" class="level2">
 <h2 class="anchored" data-anchor-id="lectures">Lectures</h2>
@@ -647,7 +671,7 @@ Subtitle
 </thead>
 <tbody class="list">
 
-<tr data-index="0" data-listing-file-modified-sort="1796936912284" data-listing-reading-time-sort="2" data-listing-word-count-sort="366" data-listing-title-sort="1 · Why Julia, for linear algebra?" data-listing-filename-sort="01-why-julia.qmd">
+<tr data-index="0" data-listing-file-modified-sort="1796938270341" data-listing-reading-time-sort="2" data-listing-word-count-sort="366" data-listing-title-sort="1 · Why Julia, for linear algebra?" data-listing-filename-sort="01-why-julia.qmd">
 <td>
 <a href="./lectures/01-why-julia.html" class="title listing-title">1 · Why Julia, for linear algebra?</a>
 </td>
@@ -657,7 +681,7 @@ Subtitle
 
 </tr>
 
-<tr data-index="1" data-listing-file-modified-sort="1796936912285" data-listing-reading-time-sort="4" data-listing-word-count-sort="644" data-listing-title-sort="2 · Vectors and matrices in Julia" data-listing-filename-sort="02-vectors-matrices.qmd">
+<tr data-index="1" data-listing-file-modified-sort="1796938270342" data-listing-reading-time-sort="4" data-listing-word-count-sort="644" data-listing-title-sort="2 · Vectors and matrices in Julia" data-listing-filename-sort="02-vectors-matrices.qmd">
 <td>
 <a href="./lectures/02-vectors-matrices.html" class="title listing-title">2 · Vectors and matrices in Julia</a>
 </td>
@@ -667,7 +691,7 @@ Subtitle
 
 </tr>
 
-<tr data-index="2" data-listing-file-modified-sort="1796936912285" data-listing-reading-time-sort="2" data-listing-word-count-sort="256" data-listing-title-sort="3 · Linear maps and matrix representations" data-listing-filename-sort="03-linear-maps.qmd">
+<tr data-index="2" data-listing-file-modified-sort="1796938270342" data-listing-reading-time-sort="2" data-listing-word-count-sort="256" data-listing-title-sort="3 · Linear maps and matrix representations" data-listing-filename-sort="03-linear-maps.qmd">
 <td>
 <a href="./lectures/03-linear-maps.html" class="title listing-title">3 · Linear maps and matrix representations</a>
 </td>
@@ -677,7 +701,7 @@ Subtitle
 
 </tr>
 
-<tr data-index="3" data-listing-file-modified-sort="1796936912285" data-listing-reading-time-sort="2" data-listing-word-count-sort="376" data-listing-title-sort="4 · Four canonical decompositions" data-listing-filename-sort="04-decompositions.qmd">
+<tr data-index="3" data-listing-file-modified-sort="1796938270342" data-listing-reading-time-sort="2" data-listing-word-count-sort="376" data-listing-title-sort="4 · Four canonical decompositions" data-listing-filename-sort="04-decompositions.qmd">
 <td>
 <a href="./lectures/04-decompositions.html" class="title listing-title">4 · Four canonical decompositions</a>
 </td>
@@ -687,7 +711,7 @@ Subtitle
 
 </tr>
 
-<tr data-index="4" data-listing-file-modified-sort="1796936912285" data-listing-reading-time-sort="1" data-listing-word-count-sort="199" data-listing-title-sort="5 · Applications" data-listing-filename-sort="05-applications.qmd">
+<tr data-index="4" data-listing-file-modified-sort="1796938270342" data-listing-reading-time-sort="1" data-listing-word-count-sort="199" data-listing-title-sort="5 · Applications" data-listing-filename-sort="05-applications.qmd">
 <td>
 <a href="./lectures/05-applications.html" class="title listing-title">5 · Applications</a>
 </td>
@@ -721,7 +745,7 @@ Subtitle
 </thead>
 <tbody class="list">
 
-<tr data-index="0" data-listing-file-modified-sort="1796936912284" data-listing-reading-time-sort="2" data-listing-word-count-sort="339" data-listing-title-sort="Lab 1 · Julia first contact" data-listing-filename-sort="01-first-contact.qmd">
+<tr data-index="0" data-listing-file-modified-sort="1796938270341" data-listing-reading-time-sort="2" data-listing-word-count-sort="339" data-listing-title-sort="Lab 1 · Julia first contact" data-listing-filename-sort="01-first-contact.qmd">
 <td>
 <a href="./labs/01-first-contact.html" class="title listing-title">Lab 1 · Julia first contact</a>
 </td>
@@ -1375,35 +1399,36 @@ Subtitle
 <span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## How to use this site</span></span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lectures** cover the mathematics with figures and small Julia snippets illustrating each definition.</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Labs** are runnable Julia notebooks — each one builds a reusable utility (a least-squares solver, a PCA pipeline, a Markov-chain simulator).</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Resources** collects canonical references and the Julia ecosystem for numerical linear algebra.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">## Lectures</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>::: {#lectures-list}</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">## Labs</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>::: {#labs-list}</span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where this fits</span></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>This is one course from the <span class="co">[</span><span class="ot">AIRINA Labs catalogue</span><span class="co">](https://airina-labs.github.io/courses/)</span>. For the full list of 43 courses (academic + applied tracks, bilingual FR/EN), see the catalogue. The sister site for Topological Data Analysis is at <span class="ot">&lt;https://airina-labs.github.io/tda/&gt;</span>.</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take this course home</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>::: {.download-panel}</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>**Repository.** <span class="ot">&lt;https://github.com/AIRINA-Labs/linear-algebra-julia&gt;</span> — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>**Full archive (.zip).** <span class="co">[</span><span class="ot">`linear-algebra-julia-main.zip`</span><span class="co">](https://github.com/AIRINA-Labs/linear-algebra-julia/archive/refs/heads/main.zip)</span> — the complete course tree as a snapshot; read offline or fork locally.</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>**Fix a bug / suggest a change.** Open an <span class="co">[</span><span class="ot">issue</span><span class="co">](https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new)</span>, or click *Edit this page* in the top-right of any lecture to send a pull request.</span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>::: {.step-cards}</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-card"</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-num"</span><span class="dt">&gt;</span>1<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Lectures<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Mathematical content with figures, proofs, and small illustrative computations.<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-card"</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-num"</span><span class="dt">&gt;</span>2<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Labs<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Runnable notebooks you can re-use on your own data.<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-card"</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"step-num"</span><span class="dt">&gt;</span>3<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Exercises<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>Twelve problems with solutions — click <span class="dt">&lt;</span><span class="kw">em</span><span class="dt">&gt;</span>Random exercise<span class="dt">&lt;/</span><span class="kw">em</span><span class="dt">&gt;</span> for a shuffled draw.<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="fu">## Lectures</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>::: {#lectures-list}</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## Labs</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>::: {#labs-list}</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## Where this fits</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>This is one course from the <span class="co">[</span><span class="ot">AIRINA Labs catalogue</span><span class="co">](https://airina-labs.github.io/courses/)</span>. For the full list of 43 courses (academic + applied tracks, bilingual FR/EN), see the catalogue. The sister site for Topological Data Analysis is at <span class="ot">&lt;https://airina-labs.github.io/tda/&gt;</span>.</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Take this course home</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>::: {.download-panel}</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>**Repository.** <span class="ot">&lt;https://github.com/AIRINA-Labs/linear-algebra-julia&gt;</span> — source for every lecture, lab, and figure. Licensed CC BY 4.0; remix freely with attribution.</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>**Full archive (.zip).** <span class="co">[</span><span class="ot">`linear-algebra-julia-main.zip`</span><span class="co">](https://github.com/AIRINA-Labs/linear-algebra-julia/archive/refs/heads/main.zip)</span> — the complete course tree as a snapshot; read offline or fork locally.</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>**Fix a bug / suggest a change.** Open an <span class="co">[</span><span class="ot">issue</span><span class="co">](https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new)</span>, or click *Edit this page* in the top-right of any lecture to send a pull request.</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>:::</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
