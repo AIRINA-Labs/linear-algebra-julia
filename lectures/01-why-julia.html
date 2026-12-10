@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Why Julia is a strong fit for applied linear algebra: syntax that reads like the mathematics, LLVM-compiled speed, and multiple-dispatch for matrix types. An honest look at what you give up versus Python or MATLAB.">
 
 <title>1 · Why Julia, for linear algebra? – Applied Linear Algebra with Julia — AIRINA Labs</title>
 <style>
@@ -117,6 +118,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../assets/styles.css">
 </head>
@@ -492,12 +536,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#three-reasons-that-outweigh-the-rest" id="toc-three-reasons-that-outweigh-the-rest" class="nav-link active" data-scroll-target="#three-reasons-that-outweigh-the-rest">Three reasons that outweigh the rest</a>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#three-reasons-that-matter-most-for-this-course" id="toc-three-reasons-that-matter-most-for-this-course" class="nav-link" data-scroll-target="#three-reasons-that-matter-most-for-this-course">Three reasons that matter most for this course</a>
   <ul class="collapse">
   <li><a href="#syntax-reads-like-the-mathematics" id="toc-syntax-reads-like-the-mathematics" class="nav-link" data-scroll-target="#syntax-reads-like-the-mathematics">1. Syntax reads like the mathematics</a></li>
   <li><a href="#speed-without-leaving-the-language" id="toc-speed-without-leaving-the-language" class="nav-link" data-scroll-target="#speed-without-leaving-the-language">2. Speed without leaving the language</a></li>
   <li><a href="#multiple-dispatch-for-matrix-types" id="toc-multiple-dispatch-for-matrix-types" class="nav-link" data-scroll-target="#multiple-dispatch-for-matrix-types">3. Multiple dispatch for matrix types</a></li>
   </ul></li>
+  <li><a href="#honest-caveats-where-julia-costs-you" id="toc-honest-caveats-where-julia-costs-you" class="nav-link" data-scroll-target="#honest-caveats-where-julia-costs-you">Honest caveats — where Julia costs you</a></li>
   <li><a href="#what-you-lose-by-sticking-with-python-or-matlab" id="toc-what-you-lose-by-sticking-with-python-or-matlab" class="nav-link" data-scroll-target="#what-you-lose-by-sticking-with-python-or-matlab">What you lose by sticking with Python or MATLAB</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
@@ -510,9 +556,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-why-julia.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/01-why-julia.html">1 · Why Julia, for linear algebra?</a></li></ol></nav>
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">1 · Why Julia, for linear algebra?</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">The language, the ecosystem, and what you lose by not using it</p>
+<p class="subtitle lead">Syntax, speed, and dispatch — and an honest look at the trade-offs</p>
 </div>
 
+<div>
+  <div class="description">
+    Why Julia is a strong fit for applied linear algebra: syntax that reads like the mathematics, LLVM-compiled speed, and multiple-dispatch for matrix types. An honest look at what you give up versus Python or MATLAB.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -527,60 +578,121 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="three-reasons-that-outweigh-the-rest" class="level2">
-<h2 class="anchored" data-anchor-id="three-reasons-that-outweigh-the-rest">Three reasons that outweigh the rest</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>New to Julia?</strong> Install it in two minutes via <a href="https://github.com/JuliaLang/juliaup">juliaup</a> (one-liner for macOS, Linux, Windows), then open the REPL and run the snippets below as you read. If you want a guided environment, work through <a href="../labs/01-first-contact.html">Lab 1 — First contact</a> alongside this lecture.</p>
+</div>
+</div>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>State three concrete reasons Julia is well-suited to numerical linear algebra, each defensible to a sceptical Python or MATLAB user.</li>
+<li>Recognise how multiple dispatch lets the <em>type</em> of a matrix select the algorithm — without the user calling a different function.</li>
+<li>Name two or three honest trade-offs against Julia (ecosystem, time-to-first-plot, debugging tooling), so your choice is informed rather than tribal.</li>
+</ul>
+</section>
+<section id="three-reasons-that-matter-most-for-this-course" class="level2">
+<h2 class="anchored" data-anchor-id="three-reasons-that-matter-most-for-this-course">Three reasons that matter most for this course</h2>
+<p>Julia has many selling points. These three are the ones that matter for applied linear algebra specifically.</p>
 <section id="syntax-reads-like-the-mathematics" class="level3">
 <h3 class="anchored" data-anchor-id="syntax-reads-like-the-mathematics">1. Syntax reads like the mathematics</h3>
-<p>Julia’s notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:</p>
+<p>Julia’s notation was designed around numerical mathematics, not around general-purpose scripting with matrices bolted on. The least-squares solve — read as <em>“find the <span class="math inline">x</span> that minimises <span class="math inline">\|Ax - b\|^2</span>”</em> — writes the same across Julia and MATLAB, but each has a different story underneath:</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Julia</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python / NumPy</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">MATLAB</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> A <span class="op">\</span> b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Dispatches on the <em>type</em> of <code>A</code> — picks LU with pivoting for a <code>Matrix</code>, Cholesky for a <code>Symmetric</code> positive-definite, Bunch–Kaufman for a <code>Symmetric</code> indefinite, sparse LU for a <code>SparseMatrixCSC</code>, and so on. You create the right type; the compiler picks the right algorithm.</p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>x, <span class="op">*</span>_ <span class="op">=</span> np.linalg.lstsq(A, b, rcond<span class="op">=</span><span class="va">None</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Different function names for different problems: <code>solve</code>, <code>lstsq</code>, <code>cho_solve</code>, <code>spsolve</code>. Routing to the right one is the caller’s job.</p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">x</span> <span class="op">=</span> <span class="va">A</span> <span class="op">\</span> <span class="va">b</span><span class="op">;</span>   <span class="co">% same as Julia, actually</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode matlab code-with-copy"><code class="sourceCode matlab"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">x</span> <span class="op">=</span> <span class="va">A</span> <span class="op">\</span> <span class="va">b</span><span class="op">;</span>   <span class="co">% returns x, but doesn't tell you which algorithm it chose</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Same symbol as Julia, roughly the same dispatch rules — but no <code>Symmetric</code> / <code>SparseMatrixCSC</code> type tags: MATLAB’s <code>\</code> guesses algorithm from a runtime scan of the matrix content, which is fast but opaque.</p>
 </div>
 </div>
 </div>
-<p>Transpose is <code>A'</code>. Element-wise multiplication is <code>A .* B</code>. Matrix multiplication is <code>A * B</code>. The multiplication asterisk doesn’t dual-meaning as string concatenation or list repetition. When you write <code>x'*A*x</code>, you mean the quadratic form — the compiler knows it.</p>
+<p>Transpose is <code>A'</code>. Element-wise multiplication is <code>A .* B</code>. Matrix multiplication is <code>A * B</code>. The <code>*</code> operator doesn’t double as string concatenation or list repetition. When you write <code>x' * A * x</code>, you mean the quadratic form — the compiler knows it.</p>
 </section>
 <section id="speed-without-leaving-the-language" class="level3">
 <h3 class="anchored" data-anchor-id="speed-without-leaving-the-language">2. Speed without leaving the language</h3>
-<p>Julia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The <code>BenchmarkTools.jl</code> package lets you measure this directly:</p>
+<p>Julia compiles to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn’t vectorise cleanly (loops, branching, custom matrix structures). The <a href="https://julialang.org/benchmarks/">Julia benchmarks page</a> collects the standard comparisons against C, Fortran, Go, Rust, Python, R, and others on micro-benchmarks that stress loops, dispatch, and numerical primitives.</p>
+<p>Measure it on your own machine with <code>BenchmarkTools.jl</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">BenchmarkTools</span>, <span class="bu">LinearAlgebra</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(n, n); b <span class="op">=</span> <span class="fu">randn</span>(n)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="op">$</span>A <span class="op">\</span> <span class="op">$</span>b;   <span class="co"># ~30 ms on a 2024 laptop — LAPACK underneath</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You can port the inner loop of an iterative solver to native Julia without “dropping to C”. That matters when your algorithm isn’t in the standard libraries yet.</p>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fu">similar</span>(b)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="op">$</span>A <span class="op">\</span> <span class="op">$</span>b;              <span class="co"># a few tens of ms — LAPACK underneath</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="fu">ldiv!</span>(<span class="op">$</span>x, <span class="fu">lu</span>(<span class="op">$</span>A), <span class="op">$</span>b) <span class="co"># in-place version avoids allocating a fresh x</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Two notes on the snippet above:</p>
+<ul>
+<li>The exact wall-clock number depends on your laptop, BLAS implementation, and thread count. On an average 2024 machine, expect single-digit to a few-tens of milliseconds. Don’t quote any specific number from your own machine as universal.</li>
+<li><code>$A \ $b</code> interpolates the arguments but allocates a new output vector each call. <code>ldiv!(x, lu(A), b)</code> writes into an existing <code>x</code> and separates the factorisation from the triangular solves — the pattern you want when solving many right-hand sides against the same <span class="math inline">A</span>.</li>
+</ul>
+<p>The point: you can port the inner loop of an iterative solver — Krylov, randomised SVD, custom preconditioner — to native Julia <em>without “dropping to C”.</em> That matters when your algorithm isn’t in the standard libraries yet.</p>
 </section>
 <section id="multiple-dispatch-for-matrix-types" class="level3">
 <h3 class="anchored" data-anchor-id="multiple-dispatch-for-matrix-types">3. Multiple dispatch for matrix types</h3>
-<p><code>LinearAlgebra.jl</code> ships with specialised types — <code>Symmetric</code>, <code>Hermitian</code>, <code>Diagonal</code>, <code>Tridiagonal</code>, <code>UpperTriangular</code>, <code>SparseMatrixCSC</code> — and the operators are <strong>dispatched on type</strong>. If <code>A isa Symmetric</code>, then <code>A \ b</code> calls a Bunch–Kaufman solver, not LU-with-pivot. You don’t call the right function; you create the right type. The compiler picks the right algorithm.</p>
+<p><code>LinearAlgebra</code> ships with specialised types — <code>Symmetric</code>, <code>Hermitian</code>, <code>Diagonal</code>, <code>Tridiagonal</code>, <code>UpperTriangular</code>, <code>SparseMatrixCSC</code> — and the operators are dispatched on the matrix type. Mark the structure up front, and the right solver falls out:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">SparseArrays</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">sparse</span>(I, <span class="fl">1000</span>, <span class="fl">1000</span>) <span class="op">+</span> <span class="fu">sparsify_random</span>(<span class="fl">0.01</span>, <span class="fl">1000</span>, <span class="fl">1000</span>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> A <span class="op">\</span> b    <span class="co"># dispatches to sparse LU — you didn't ask for it</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Random sparse SPD matrix: 1 % fill + a well-conditioned diagonal</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>A_sparse <span class="op">=</span> <span class="fu">sprandn</span>(n, n, <span class="fl">0.01</span>) <span class="op">+</span> <span class="fl">10</span>I</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>A_sparse_symmetric <span class="op">=</span> <span class="fu">Symmetric</span>(A_sparse <span class="op">+</span> A_sparse<span class="op">'</span>)   <span class="co"># explicit SPD tag</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(n)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>A_sparse <span class="op">\</span> b             <span class="co"># dispatches to sparse LU — you didn't ask for it</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>A_sparse_symmetric <span class="op">\</span> b   <span class="co"># dispatches to Cholesky if SPD, LDLᵀ otherwise</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Which solver for which type?</strong></p>
+<ul>
+<li><code>Matrix{Float64}</code> (dense) → LU with partial pivoting.</li>
+<li><code>Symmetric{Float64}</code> or <code>Hermitian{ComplexF64}</code>, positive-definite → Cholesky.</li>
+<li><code>Symmetric{Float64}</code> or <code>Hermitian{ComplexF64}</code>, indefinite → Bunch–Kaufman / LDLᵀ.</li>
+<li><code>UpperTriangular</code>, <code>LowerTriangular</code> → one back-substitution; no factorisation.</li>
+<li><code>Diagonal</code> → element-wise division.</li>
+<li><code>SparseMatrixCSC</code> → SuiteSparse’s sparse LU (UMFPACK).</li>
+<li><code>Tridiagonal</code>, <code>SymTridiagonal</code> → <code>O(n)</code> specialised solvers.</li>
+</ul>
+<p>Dispatch is on the <em>static type</em>, not a runtime scan of the matrix content — mark the structure yourself, up front. If you know your matrix is symmetric positive-definite, wrap it in <code>Symmetric(A)</code> and the Cholesky path takes over at every subsequent <code>\</code>. See the <a href="https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/"><code>LinearAlgebra</code> manual</a> for the full dispatch table.</p>
 </section>
+</section>
+<section id="honest-caveats-where-julia-costs-you" class="level2">
+<h2 class="anchored" data-anchor-id="honest-caveats-where-julia-costs-you">Honest caveats — where Julia costs you</h2>
+<p>The argument for Julia is strong but not unconditional. A few real pain points:</p>
+<ul>
+<li><strong>Time-to-first-plot (TTFX).</strong> Julia’s compilation model means the first call to a function pays a compile cost. For a small script, the compile time can exceed the compute time. Mitigated by Julia 1.9+’s precompilation caches and by <code>PackageCompiler.jl</code> for sysimages, but it’s still a real cost for throwaway scripts.</li>
+<li><strong>Smaller ecosystem than Python.</strong> Julia has ~12 000 registered packages; PyPI has ~500 000. For mainstream scientific computing the gap closes (Julia has strong stats, DL, PDE, probabilistic programming, autodiff). For niche domains, Python wins on package availability.</li>
+<li><strong>Fewer StackOverflow answers.</strong> When you hit an obscure bug, the second-hit search result exists in Python and doesn’t in Julia. The Discourse forum is where you go instead — high signal-to-noise, but you’re asking a live human rather than Googling.</li>
+<li><strong>Debugger tooling.</strong> <code>Debugger.jl</code> and VS Code’s Julia debugger have improved steadily but remain less polished than Python’s <code>pdb</code> or the Python-VS Code integration.</li>
+</ul>
+<p>Net: Julia wins when the algorithm isn’t in the library yet, when the inner loop can’t be vectorised, or when you want the type system to pick the algorithm. Python wins on ecosystem depth and tooling maturity. MATLAB is fine for teaching linear algebra specifically but priced for shops with site licences.</p>
 </section>
 <section id="what-you-lose-by-sticking-with-python-or-matlab" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-lose-by-sticking-with-python-or-matlab">What you lose by sticking with Python or MATLAB</h2>
 <ul>
-<li><strong>Python/NumPy</strong>: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.</li>
-<li><strong>MATLAB</strong>: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.</li>
+<li><strong>Python / NumPy.</strong> Fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head whenever the algorithm isn’t one call into <code>scipy.linalg</code>. You end up writing Cython or Numba to recover.</li>
+<li><strong>MATLAB.</strong> Good syntax, proprietary, slower than Julia, no proper package ecosystem (Add-Ons are not Pkg), licensing friction for students without a university seat.</li>
 </ul>
-<p>Neither is wrong for most applied work. The argument for Julia is: when the algorithm isn’t in the library yet, you don’t want to drop out of the language to write it.</p>
+<p>Neither is wrong for most applied work. The specific case for Julia here is: when you need to prototype an iterative solver, a custom preconditioner, a block-sparse data structure, or any algorithm where the inner loop matters — you don’t want to drop out of the language to write it.</p>
 </section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p>→ <a href="../lectures/02-vectors-matrices.html">Lecture 2 · Vectors and matrices in Julia</a></p>
+<p>→ <a href="../lectures/02-vectors-matrices.html">Lecture 2 · Vectors and matrices in Julia</a> — the type system you’ll rely on: <code>Vector</code>, <code>Matrix</code>, views (<code>@views</code>), and how to read a Julia type signature when a stack trace blames one.</p>
 
 
 <!-- -->
@@ -1177,72 +1289,127 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "1 · Why Julia, for linear algebra?"</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "The language, the ecosystem, and what you lose by not using it"</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">## Three reasons that outweigh the rest</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1. Syntax reads like the mathematics</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>Julia's notation was designed around numerical mathematics, not around general-purpose string processing with matrices bolted on. Compare a least-squares solve across languages:</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset}</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Julia</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> A <span class="op">\</span> b</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Python / NumPy</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>x, <span class="op">*</span>_ <span class="op">=</span> np.linalg.lstsq(A, b, rcond<span class="op">=</span><span class="va">None</span>)</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Syntax, speed, and dispatch — and an honest look at the trade-offs"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Why Julia is a strong fit for applied linear algebra: syntax that reads like the mathematics, LLVM-compiled speed, and multiple-dispatch for matrix types. An honest look at what you give up versus Python or MATLAB."</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>**New to Julia?** Install it in two minutes via <span class="co">[</span><span class="ot">juliaup</span><span class="co">](https://github.com/JuliaLang/juliaup)</span> (one-liner for macOS, Linux, Windows), then open the REPL and run the snippets below as you read. If you want a guided environment, work through <span class="co">[</span><span class="ot">Lab 1 — First contact</span><span class="co">](../labs/01-first-contact.qmd)</span> alongside this lecture.</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State three concrete reasons Julia is well-suited to numerical linear algebra, each defensible to a sceptical Python or MATLAB user.</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Recognise how multiple dispatch lets the *type* of a matrix select the algorithm — without the user calling a different function.</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Name two or three honest trade-offs against Julia (ecosystem, time-to-first-plot, debugging tooling), so your choice is informed rather than tribal.</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="fu">## Three reasons that matter most for this course</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>Julia has many selling points. These three are the ones that matter for applied linear algebra specifically.</span>
 <span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="fu">#### MATLAB</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="in">```matlab</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="va">x</span> <span class="op">=</span> <span class="va">A</span> <span class="op">\</span> <span class="va">b</span><span class="op">;</span>   <span class="co">% same as Julia, actually</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>Transpose is <span class="in">`A'`</span>. Element-wise multiplication is <span class="in">`A .* B`</span>. Matrix multiplication is <span class="in">`A * B`</span>. The multiplication asterisk doesn't dual-meaning as string concatenation or list repetition. When you write <span class="in">`x'*A*x`</span>, you mean the quadratic form — the compiler knows it.</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2. Speed without leaving the language</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>Julia is compiled to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn't vectorise cleanly (loops, branching, custom matrix structures). The <span class="in">`BenchmarkTools.jl`</span> package lets you measure this directly:</span>
-<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">BenchmarkTools</span>, <span class="bu">LinearAlgebra</span></span>
-<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
-<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(n, n); b <span class="op">=</span> <span class="fu">randn</span>(n)</span>
-<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="op">$</span>A <span class="op">\</span> <span class="op">$</span>b;   <span class="co"># ~30 ms on a 2024 laptop — LAPACK underneath</span></span>
-<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>You can port the inner loop of an iterative solver to native Julia without "dropping to C". That matters when your algorithm isn't in the standard libraries yet.</span>
-<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="fu">### 3. Multiple dispatch for matrix types</span></span>
-<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a><span class="in">`LinearAlgebra.jl`</span> ships with specialised types — <span class="in">`Symmetric`</span>, <span class="in">`Hermitian`</span>, <span class="in">`Diagonal`</span>, <span class="in">`Tridiagonal`</span>, <span class="in">`UpperTriangular`</span>, <span class="in">`SparseMatrixCSC`</span> — and the operators are **dispatched on type**. If <span class="in">`A isa Symmetric`</span>, then <span class="in">`A \ b`</span> calls a Bunch–Kaufman solver, not LU-with-pivot. You don't call the right function; you create the right type. The compiler picks the right algorithm.</span>
-<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">SparseArrays</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1. Syntax reads like the mathematics</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>Julia's notation was designed around numerical mathematics, not around general-purpose scripting with matrices bolted on. The least-squares solve — read as *"find the $x$ that minimises $\|Ax - b\|^2$"* — writes the same across Julia and MATLAB, but each has a different story underneath:</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>::: {.panel-tabset}</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Julia</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> A <span class="op">\</span> b</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>Dispatches on the *type* of <span class="in">`A`</span> — picks LU with pivoting for a <span class="in">`Matrix`</span>, Cholesky for a <span class="in">`Symmetric`</span> positive-definite, Bunch–Kaufman for a <span class="in">`Symmetric`</span> indefinite, sparse LU for a <span class="in">`SparseMatrixCSC`</span>, and so on. You create the right type; the compiler picks the right algorithm.</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Python / NumPy</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>x, <span class="op">*</span>_ <span class="op">=</span> np.linalg.lstsq(A, b, rcond<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>Different function names for different problems: <span class="in">`solve`</span>, <span class="in">`lstsq`</span>, <span class="in">`cho_solve`</span>, <span class="in">`spsolve`</span>. Routing to the right one is the caller's job.</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a><span class="fu">#### MATLAB</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a><span class="in">```matlab</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a><span class="va">x</span> <span class="op">=</span> <span class="va">A</span> <span class="op">\</span> <span class="va">b</span><span class="op">;</span>   <span class="co">% returns x, but doesn't tell you which algorithm it chose</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>Same symbol as Julia, roughly the same dispatch rules — but no <span class="in">`Symmetric`</span> / <span class="in">`SparseMatrixCSC`</span> type tags: MATLAB's <span class="in">`\`</span> guesses algorithm from a runtime scan of the matrix content, which is fast but opaque.</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>Transpose is <span class="in">`A'`</span>. Element-wise multiplication is <span class="in">`A .* B`</span>. Matrix multiplication is <span class="in">`A * B`</span>. The <span class="in">`*`</span> operator doesn't double as string concatenation or list repetition. When you write <span class="in">`x' * A * x`</span>, you mean the quadratic form — the compiler knows it.</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### 2. Speed without leaving the language</span></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>Julia compiles to native code via LLVM. For numerical linear algebra, that typically puts you within a factor of 1–2 of hand-written C, and ahead of NumPy on anything that doesn't vectorise cleanly (loops, branching, custom matrix structures). The <span class="co">[</span><span class="ot">Julia benchmarks page</span><span class="co">](https://julialang.org/benchmarks/)</span> collects the standard comparisons against C, Fortran, Go, Rust, Python, R, and others on micro-benchmarks that stress loops, dispatch, and numerical primitives.</span>
 <span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">sparse</span>(I, <span class="fl">1000</span>, <span class="fl">1000</span>) <span class="op">+</span> <span class="fu">sparsify_random</span>(<span class="fl">0.01</span>, <span class="fl">1000</span>, <span class="fl">1000</span>)</span>
-<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>)</span>
-<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> A <span class="op">\</span> b    <span class="co"># dispatches to sparse LU — you didn't ask for it</span></span>
-<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you lose by sticking with Python or MATLAB</span></span>
-<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Python/NumPy**: fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head when writing performance-critical algorithms.</span>
-<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MATLAB**: good syntax, proprietary, slower than Julia, no proper package ecosystem, licensing friction.</span>
-<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a>Neither is wrong for most applied work. The argument for Julia is: when the algorithm isn't in the library yet, you don't want to drop out of the language to write it.</span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>Measure it on your own machine with <span class="in">`BenchmarkTools.jl`</span>:</span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">BenchmarkTools</span>, <span class="bu">LinearAlgebra</span></span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(n, n); b <span class="op">=</span> <span class="fu">randn</span>(n)</span>
+<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fu">similar</span>(b)</span>
+<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="op">$</span>A <span class="op">\</span> <span class="op">$</span>b;              <span class="co"># a few tens of ms — LAPACK underneath</span></span>
+<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a><span class="pp">@btime</span> <span class="fu">ldiv!</span>(<span class="op">$</span>x, <span class="fu">lu</span>(<span class="op">$</span>A), <span class="op">$</span>b) <span class="co"># in-place version avoids allocating a fresh x</span></span>
+<span id="cb6-64"><a href="#cb6-64" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb6-65"><a href="#cb6-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb6-66"><a href="#cb6-66" aria-hidden="true" tabindex="-1"></a>Two notes on the snippet above:</span>
 <span id="cb6-67"><a href="#cb6-67" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 2 · Vectors and matrices in Julia</span><span class="co">](02-vectors-matrices.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<span id="cb6-68"><a href="#cb6-68" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The exact wall-clock number depends on your laptop, BLAS implementation, and thread count. On an average 2024 machine, expect single-digit to a few-tens of milliseconds. Don't quote any specific number from your own machine as universal.</span>
+<span id="cb6-69"><a href="#cb6-69" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`$A \ $b`</span> interpolates the arguments but allocates a new output vector each call. <span class="in">`ldiv!(x, lu(A), b)`</span> writes into an existing <span class="in">`x`</span> and separates the factorisation from the triangular solves — the pattern you want when solving many right-hand sides against the same $A$.</span>
+<span id="cb6-70"><a href="#cb6-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-71"><a href="#cb6-71" aria-hidden="true" tabindex="-1"></a>The point: you can port the inner loop of an iterative solver — Krylov, randomised SVD, custom preconditioner — to native Julia *without "dropping to C".* That matters when your algorithm isn't in the standard libraries yet.</span>
+<span id="cb6-72"><a href="#cb6-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-73"><a href="#cb6-73" aria-hidden="true" tabindex="-1"></a><span class="fu">### 3. Multiple dispatch for matrix types</span></span>
+<span id="cb6-74"><a href="#cb6-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-75"><a href="#cb6-75" aria-hidden="true" tabindex="-1"></a><span class="in">`LinearAlgebra`</span> ships with specialised types — <span class="in">`Symmetric`</span>, <span class="in">`Hermitian`</span>, <span class="in">`Diagonal`</span>, <span class="in">`Tridiagonal`</span>, <span class="in">`UpperTriangular`</span>, <span class="in">`SparseMatrixCSC`</span> — and the operators are dispatched on the matrix type. Mark the structure up front, and the right solver falls out:</span>
+<span id="cb6-76"><a href="#cb6-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-77"><a href="#cb6-77" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb6-78"><a href="#cb6-78" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">SparseArrays</span></span>
+<span id="cb6-79"><a href="#cb6-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-80"><a href="#cb6-80" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">1000</span></span>
+<span id="cb6-81"><a href="#cb6-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-82"><a href="#cb6-82" aria-hidden="true" tabindex="-1"></a><span class="co"># Random sparse SPD matrix: 1 % fill + a well-conditioned diagonal</span></span>
+<span id="cb6-83"><a href="#cb6-83" aria-hidden="true" tabindex="-1"></a>A_sparse <span class="op">=</span> <span class="fu">sprandn</span>(n, n, <span class="fl">0.01</span>) <span class="op">+</span> <span class="fl">10</span>I</span>
+<span id="cb6-84"><a href="#cb6-84" aria-hidden="true" tabindex="-1"></a>A_sparse_symmetric <span class="op">=</span> <span class="fu">Symmetric</span>(A_sparse <span class="op">+</span> A_sparse<span class="op">'</span>)   <span class="co"># explicit SPD tag</span></span>
+<span id="cb6-85"><a href="#cb6-85" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(n)</span>
+<span id="cb6-86"><a href="#cb6-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-87"><a href="#cb6-87" aria-hidden="true" tabindex="-1"></a>A_sparse <span class="op">\</span> b             <span class="co"># dispatches to sparse LU — you didn't ask for it</span></span>
+<span id="cb6-88"><a href="#cb6-88" aria-hidden="true" tabindex="-1"></a>A_sparse_symmetric <span class="op">\</span> b   <span class="co"># dispatches to Cholesky if SPD, LDLᵀ otherwise</span></span>
+<span id="cb6-89"><a href="#cb6-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb6-90"><a href="#cb6-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-91"><a href="#cb6-91" aria-hidden="true" tabindex="-1"></a>**Which solver for which type?**</span>
+<span id="cb6-92"><a href="#cb6-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-93"><a href="#cb6-93" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Matrix{Float64}`</span> (dense) → LU with partial pivoting.</span>
+<span id="cb6-94"><a href="#cb6-94" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Symmetric{Float64}`</span> or <span class="in">`Hermitian{ComplexF64}`</span>, positive-definite → Cholesky.</span>
+<span id="cb6-95"><a href="#cb6-95" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Symmetric{Float64}`</span> or <span class="in">`Hermitian{ComplexF64}`</span>, indefinite → Bunch–Kaufman / LDLᵀ.</span>
+<span id="cb6-96"><a href="#cb6-96" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`UpperTriangular`</span>, <span class="in">`LowerTriangular`</span> → one back-substitution; no factorisation.</span>
+<span id="cb6-97"><a href="#cb6-97" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Diagonal`</span> → element-wise division.</span>
+<span id="cb6-98"><a href="#cb6-98" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`SparseMatrixCSC`</span> → SuiteSparse's sparse LU (UMFPACK).</span>
+<span id="cb6-99"><a href="#cb6-99" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="in">`Tridiagonal`</span>, <span class="in">`SymTridiagonal`</span> → <span class="in">`O(n)`</span> specialised solvers.</span>
+<span id="cb6-100"><a href="#cb6-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-101"><a href="#cb6-101" aria-hidden="true" tabindex="-1"></a>Dispatch is on the *static type*, not a runtime scan of the matrix content — mark the structure yourself, up front. If you know your matrix is symmetric positive-definite, wrap it in <span class="in">`Symmetric(A)`</span> and the Cholesky path takes over at every subsequent <span class="in">`\`</span>. See the <span class="co">[</span><span class="ot">`LinearAlgebra` manual</span><span class="co">](https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/)</span> for the full dispatch table.</span>
+<span id="cb6-102"><a href="#cb6-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-103"><a href="#cb6-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## Honest caveats — where Julia costs you</span></span>
+<span id="cb6-104"><a href="#cb6-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-105"><a href="#cb6-105" aria-hidden="true" tabindex="-1"></a>The argument for Julia is strong but not unconditional. A few real pain points:</span>
+<span id="cb6-106"><a href="#cb6-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-107"><a href="#cb6-107" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Time-to-first-plot (TTFX).** Julia's compilation model means the first call to a function pays a compile cost. For a small script, the compile time can exceed the compute time. Mitigated by Julia 1.9+'s precompilation caches and by <span class="in">`PackageCompiler.jl`</span> for sysimages, but it's still a real cost for throwaway scripts.</span>
+<span id="cb6-108"><a href="#cb6-108" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Smaller ecosystem than Python.** Julia has ~12 000 registered packages; PyPI has ~500 000. For mainstream scientific computing the gap closes (Julia has strong stats, DL, PDE, probabilistic programming, autodiff). For niche domains, Python wins on package availability.</span>
+<span id="cb6-109"><a href="#cb6-109" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fewer StackOverflow answers.** When you hit an obscure bug, the second-hit search result exists in Python and doesn't in Julia. The Discourse forum is where you go instead — high signal-to-noise, but you're asking a live human rather than Googling.</span>
+<span id="cb6-110"><a href="#cb6-110" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Debugger tooling.** <span class="in">`Debugger.jl`</span> and VS Code's Julia debugger have improved steadily but remain less polished than Python's <span class="in">`pdb`</span> or the Python-VS Code integration.</span>
+<span id="cb6-111"><a href="#cb6-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-112"><a href="#cb6-112" aria-hidden="true" tabindex="-1"></a>Net: Julia wins when the algorithm isn't in the library yet, when the inner loop can't be vectorised, or when you want the type system to pick the algorithm. Python wins on ecosystem depth and tooling maturity. MATLAB is fine for teaching linear algebra specifically but priced for shops with site licences.</span>
+<span id="cb6-113"><a href="#cb6-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-114"><a href="#cb6-114" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you lose by sticking with Python or MATLAB</span></span>
+<span id="cb6-115"><a href="#cb6-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-116"><a href="#cb6-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Python / NumPy.** Fast for vectorised code, but slow for custom loops. The C/NumPy boundary leaks into your head whenever the algorithm isn't one call into <span class="in">`scipy.linalg`</span>. You end up writing Cython or Numba to recover.</span>
+<span id="cb6-117"><a href="#cb6-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MATLAB.** Good syntax, proprietary, slower than Julia, no proper package ecosystem (Add-Ons are not Pkg), licensing friction for students without a university seat.</span>
+<span id="cb6-118"><a href="#cb6-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-119"><a href="#cb6-119" aria-hidden="true" tabindex="-1"></a>Neither is wrong for most applied work. The specific case for Julia here is: when you need to prototype an iterative solver, a custom preconditioner, a block-sparse data structure, or any algorithm where the inner loop matters — you don't want to drop out of the language to write it.</span>
+<span id="cb6-120"><a href="#cb6-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-121"><a href="#cb6-121" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb6-122"><a href="#cb6-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-123"><a href="#cb6-123" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 2 · Vectors and matrices in Julia</span><span class="co">](02-vectors-matrices.qmd)</span> — the type system you'll rely on: <span class="in">`Vector`</span>, <span class="in">`Matrix`</span>, views (<span class="in">`@views`</span>), and how to read a Julia type signature when a stack trace blames one.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
