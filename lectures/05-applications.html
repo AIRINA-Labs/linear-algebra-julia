@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Four canonical applications of linear algebra worked end-to-end in Julia: least-squares regression with regularisation, PCA via SVD, spectral clustering with the graph Laplacian, and stationary distributions of Markov chains.">
 
 <title>5 · Applications – Applied Linear Algebra with Julia — AIRINA Labs</title>
 <style>
@@ -535,10 +536,13 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#least-squares-regression" id="toc-least-squares-regression" class="nav-link active" data-scroll-target="#least-squares-regression">1. Least-squares regression</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#least-squares-regression" id="toc-least-squares-regression" class="nav-link" data-scroll-target="#least-squares-regression">1. Least-squares regression</a></li>
   <li><a href="#principal-component-analysis" id="toc-principal-component-analysis" class="nav-link" data-scroll-target="#principal-component-analysis">2. Principal Component Analysis</a></li>
-  <li><a href="#graph-laplacians" id="toc-graph-laplacians" class="nav-link" data-scroll-target="#graph-laplacians">3. Graph Laplacians</a></li>
-  <li><a href="#markov-chains" id="toc-markov-chains" class="nav-link" data-scroll-target="#markov-chains">4. Markov chains</a></li>
+  <li><a href="#graph-laplacian-spectral-clustering" id="toc-graph-laplacian-spectral-clustering" class="nav-link" data-scroll-target="#graph-laplacian-spectral-clustering">3. Graph Laplacian — spectral clustering</a></li>
+  <li><a href="#markov-chains-stationary-distributions" id="toc-markov-chains-stationary-distributions" class="nav-link" data-scroll-target="#markov-chains-stationary-distributions">4. Markov chains — stationary distributions</a></li>
+  <li><a href="#three-things-these-four-applications-share" id="toc-three-things-these-four-applications-share" class="nav-link" data-scroll-target="#three-things-these-four-applications-share">Three things these four applications share</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/edit/main/lectures/05-applications.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -550,9 +554,14 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-why-julia.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/05-applications.html">5 · Applications</a></li></ol></nav>
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">5 · Applications</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">Least squares, PCA, graph Laplacians, Markov chains</p>
+<p class="subtitle lead">Least squares, PCA, graph Laplacians, Markov chains — four worked examples in Julia</p>
 </div>
 
+<div>
+  <div class="description">
+    Four canonical applications of linear algebra worked end-to-end in Julia: least-squares regression with regularisation, PCA via SVD, spectral clustering with the graph Laplacian, and stationary distributions of Markov chains.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -567,50 +576,169 @@ window.Quarto = {
 </header>
 
 
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Status
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Draft outline — each application will get a full worked example + Julia implementation.</p>
-</div>
-</div>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>Solve a least-squares problem four ways in Julia, understand why they give the same (or different) answers, and use ridge regularisation on an ill-conditioned problem.</li>
+<li>Compute PCA via SVD on a centred data matrix, interpret variance-explained, and project onto the top components.</li>
+<li>Build a graph Laplacian from an adjacency matrix and use its spectrum for 2-way spectral clustering.</li>
+<li>Find the stationary distribution of a Markov chain as a left eigenvector of the transition matrix.</li>
+</ul>
+<p>Each section has runnable Julia code and a pointer to the decomposition from <a href="../lectures/04-decompositions.html">Lecture 4</a> it leans on.</p>
+</section>
 <section id="least-squares-regression" class="level2">
 <h2 class="anchored" data-anchor-id="least-squares-regression">1. Least-squares regression</h2>
-<p>Given <span class="math inline">A \in \mathbb{R}^{m \times n}</span> (predictors) and <span class="math inline">y \in \mathbb{R}^m</span> (responses), solve <span class="math display">
-\min_{x} \|A x - y\|_2^2.
-</span> Closed form via normal equations (Cholesky) or via QR. Julia:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>x̂ <span class="op">=</span> A <span class="op">\</span> y    <span class="co"># Julia picks QR (or Cholesky if A'A is PD)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The problem.</strong> Given design matrix <span class="math inline">A \in \mathbb{R}^{m \times n}</span> (features) and target <span class="math inline">y \in \mathbb{R}^m</span>, find <span class="math display">
+\hat x = \arg\min_x \|Ax - y\|_2^2.
+</span></p>
+<p><strong>Closed-form solutions</strong> — four equivalent ways:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> <span class="fl">200</span>, <span class="fl">5</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(m, n)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> A <span class="op">*</span> <span class="fu">randn</span>(n) <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="fu">randn</span>(m)     <span class="co"># true signal + noise</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) Backslash — Julia dispatches to QR for tall-and-thin full-rank A</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>x_bs <span class="op">=</span> A <span class="op">\</span> y</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Normal equations — form A'A, Cholesky-solve</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>x_ne <span class="op">=</span> (A<span class="op">'</span> <span class="op">*</span> A) <span class="op">\</span> (A<span class="op">'</span> <span class="op">*</span> y)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) QR directly</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>x_qr <span class="op">=</span> F <span class="op">\</span> y                           <span class="co"># equivalent to A \ y here</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># (d) SVD / pseudoinverse — works even for rank-deficient A</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>x_svd <span class="op">=</span> <span class="fu">pinv</span>(A) <span class="op">*</span> y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>All four agree to machine precision on this well-conditioned example. <strong>They diverge on ill-conditioned problems</strong> — normal equations square the condition number (see <a href="../lectures/04-decompositions.html#qr-least-squares-and-orthogonal-change-of-basis">Lecture 4</a>). The practical order of preference is <strong>backslash → QR → SVD → normal equations</strong> — i.e., use normal equations only when you’ve verified <span class="math inline">A</span> is well-conditioned or when forming <span class="math inline">A^\top A</span> is unavoidable for other reasons.</p>
+<p><strong>Ridge regression.</strong> When <span class="math inline">A</span> is ill-conditioned or <span class="math inline">m &lt; n</span>, add a quadratic penalty: <span class="math display">
+\hat x_\lambda = \arg\min_x \|Ax - y\|_2^2 + \lambda \|x\|_2^2 = (A^\top A + \lambda I)^{-1} A^\top y.
+</span> Equivalently, solve the augmented least-squares <span class="math inline">\min_x \|\tilde A x - \tilde y\|_2^2</span> where <span class="math inline">\tilde A = \begin{bmatrix} A \\ \sqrt{\lambda} I \end{bmatrix}</span> and <span class="math inline">\tilde y = \begin{bmatrix} y \\ 0 \end{bmatrix}</span> — then plain QR gives the answer without squaring the condition number.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>λ <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Ã <span class="op">=</span> <span class="fu">vcat</span>(A, <span class="fu">sqrt</span>(λ) <span class="op">*</span> <span class="fu">I</span>(n))              <span class="co"># (m+n) × n</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>ỹ <span class="op">=</span> <span class="fu">vcat</span>(y, <span class="fu">zeros</span>(n))                     <span class="co"># (m+n)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="op">=</span> Ã <span class="op">\</span> ỹ                           <span class="co"># QR under the hood, stable</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>See Boyd &amp; Vandenberghe, <em>Introduction to Applied Linear Algebra</em>, chapter on regularisation, for the geometric interpretation.</p>
 </section>
 <section id="principal-component-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="principal-component-analysis">2. Principal Component Analysis</h2>
-<p>Centre the columns of <span class="math inline">X</span>, compute the SVD <span class="math inline">X = U \Sigma V^T</span>, project onto the first <span class="math inline">k</span> right-singular vectors.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>X_centred <span class="op">=</span> X <span class="op">.-</span> <span class="fu">mean</span>(X; dims<span class="op">=</span><span class="fl">1</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(X_centred)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> X_centred <span class="op">*</span> F.V[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k]    <span class="co"># k-dim PC projection</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The problem.</strong> Given a data matrix <span class="math inline">X \in \mathbb{R}^{n \times d}</span> with <span class="math inline">n</span> samples and <span class="math inline">d</span> features, find a low-dimensional representation that captures the most variance.</p>
+<p><strong>Recipe via SVD.</strong></p>
+<ol type="1">
+<li>Centre each column: <span class="math inline">X_c = X - \mathbf{1} \bar x^\top</span>, where <span class="math inline">\bar x</span> is the column-mean vector.</li>
+<li>SVD: <span class="math inline">X_c = U \Sigma V^\top</span>.</li>
+<li>The <span class="math inline">j</span>-th principal-component direction is the <span class="math inline">j</span>-th column of <span class="math inline">V</span>.</li>
+<li>The variance explained by component <span class="math inline">j</span> is <span class="math inline">\sigma_j^2 / (n - 1)</span>.</li>
+<li>Project onto the top <span class="math inline">k</span> components: <span class="math inline">\text{scores} = X_c V[:, 1:k]</span>.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">Random</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">Random</span>.<span class="fu">seed!</span>(<span class="fl">1</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Toy dataset: 2 clusters in 10 dimensions</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>n, d <span class="op">=</span> <span class="fl">200</span>, <span class="fl">10</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>μ<span class="fl">1</span>, μ<span class="fl">2</span> <span class="op">=</span> <span class="fu">randn</span>(d), <span class="fu">randn</span>(d) <span class="op">.+</span> <span class="fl">3</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> <span class="fu">vcat</span>(μ<span class="fl">1</span><span class="op">'</span> <span class="op">.+</span> <span class="fl">0.5</span> <span class="op">.*</span> <span class="fu">randn</span>(n <span class="op">÷</span> <span class="fl">2</span>, d),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>         μ<span class="fl">2</span><span class="op">'</span> <span class="op">.+</span> <span class="fl">0.5</span> <span class="op">.*</span> <span class="fu">randn</span>(n <span class="op">÷</span> <span class="fl">2</span>, d))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># PCA</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>Xc <span class="op">=</span> X <span class="op">.-</span> <span class="fu">mean</span>(X; dims<span class="op">=</span><span class="fl">1</span>)                 <span class="co"># centre</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(Xc)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>variance_explained <span class="op">=</span> F.S <span class="op">.^</span> <span class="fl">2</span> <span class="op">./</span> (n <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>cum_var <span class="op">=</span> <span class="fu">cumsum</span>(variance_explained) <span class="op">./</span> <span class="fu">sum</span>(variance_explained)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Variance explained by first 3 PCs: "</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        <span class="fu">round</span>.(cum_var[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]; digits<span class="op">=</span><span class="fl">3</span>))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> Xc <span class="op">*</span> F.V[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>]                 <span class="co"># project onto top 2 PCs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Interpretation.</strong> <code>cum_var[1]</code> being close to 1 means a single direction captures almost all variance — the data is nearly one-dimensional in the 10-dim ambient space. For the two-cluster toy above, cumulative variance jumps sharply at the first component.</p>
+<p><strong>Why SVD and not <code>eigen(Xc' * Xc)</code>.</strong> Forming <span class="math inline">X_c^\top X_c</span> squares the condition number of <span class="math inline">X_c</span>. SVD computes the same decomposition directly on <span class="math inline">X_c</span> and is numerically preferred — the exact mirror of the least-squares-vs-normal-equations argument.</p>
+<p>See also <code>MultivariateStats.jl</code> for a packaged <code>fit(PCA, X)</code> interface if you’d rather not do the SVD manually.</p>
 </section>
-<section id="graph-laplacians" class="level2">
-<h2 class="anchored" data-anchor-id="graph-laplacians">3. Graph Laplacians</h2>
-<p>For a graph with adjacency matrix <span class="math inline">W</span> and degree matrix <span class="math inline">D</span>, the Laplacian is <span class="math inline">L = D - W</span>. Spectrum tells you about connectivity, bottlenecks, spectral clustering.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">SparseArrays</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">Diagonal</span>(<span class="fu">sum</span>(W; dims<span class="op">=</span><span class="fl">2</span>)[<span class="op">:</span>]) <span class="op">-</span> W</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>λ, V <span class="op">=</span> <span class="fu">eigen</span>(<span class="fu">Matrix</span>(L))     <span class="co"># for small sparse graphs; use Arnoldi for large</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="graph-laplacian-spectral-clustering" class="level2">
+<h2 class="anchored" data-anchor-id="graph-laplacian-spectral-clustering">3. Graph Laplacian — spectral clustering</h2>
+<p><strong>The problem.</strong> Given a graph <span class="math inline">G = (V, E)</span> with symmetric non-negative adjacency <span class="math inline">W</span>, cluster the vertices into <span class="math inline">k</span> groups so that within-cluster edge weight is maximised and between-cluster edge weight is minimised.</p>
+<p><strong>The Laplacian.</strong> Let <span class="math inline">D</span> be the diagonal degree matrix with <span class="math inline">D_{ii} = \sum_j W_{ij}</span>. The <em>unnormalised Laplacian</em> is <span class="math display">
+L = D - W.
+</span> Properties:</p>
+<ul>
+<li><span class="math inline">L</span> is symmetric, positive-semidefinite.</li>
+<li><span class="math inline">L \mathbf{1} = 0</span>, so <span class="math inline">0</span> is always an eigenvalue with eigenvector the constant vector <span class="math inline">\mathbf{1}</span>.</li>
+<li>The <em>multiplicity</em> of eigenvalue 0 equals the number of connected components.</li>
+<li>The eigenvector for the smallest <em>nonzero</em> eigenvalue (the Fiedler vector) encodes the “best” 2-way cut: vertices with positive entries in one cluster, negative in the other.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">SparseArrays</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A toy barbell graph: two 5-cliques connected by a single edge</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">10</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> <span class="fu">zeros</span>(n, n)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># first clique</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>; i <span class="op">!=</span> j <span class="op">&amp;&amp;</span> (W[i, j] <span class="op">=</span> <span class="fl">1.0</span>); <span class="cf">end</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># second clique</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span>, j <span class="kw">in</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span>; i <span class="op">!=</span> j <span class="op">&amp;&amp;</span> (W[i, j] <span class="op">=</span> <span class="fl">1.0</span>); <span class="cf">end</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># bridge</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>W[<span class="fl">5</span>, <span class="fl">6</span>] <span class="op">=</span> W[<span class="fl">6</span>, <span class="fl">5</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">Diagonal</span>(<span class="fu">vec</span>(<span class="fu">sum</span>(W; dims<span class="op">=</span><span class="fl">2</span>))) <span class="op">-</span> W     <span class="co"># 10×10 Laplacian</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(<span class="fu">Symmetric</span>(L))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Smallest 3 eigenvalues: "</span>, <span class="fu">round</span>.(E.values[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]; digits<span class="op">=</span><span class="fl">3</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>fiedler <span class="op">=</span> E.vectors[<span class="op">:</span>, <span class="fl">2</span>]                 <span class="co"># Fiedler vector = 2nd smallest eigval</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>cluster <span class="op">=</span> <span class="fu">sign</span>.(fiedler)                  <span class="co"># ±1 gives the 2-way cut</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The sign of the Fiedler vector will cleanly separate vertices 1–5 from 6–10 — the two cliques — with the bridge edge straddling the cut.</p>
+<p><strong>For <span class="math inline">k &gt; 2</span> clusters</strong>: stack the first <span class="math inline">k</span> nontrivial eigenvectors as columns of an <span class="math inline">n \times k</span> matrix and run k-means on its <em>rows</em>. The classical reference is von Luxburg’s “A tutorial on spectral clustering” (<em>Statistics and Computing</em>, 17:395–416, 2007), and the normalised Laplacian <span class="math inline">L_{\text{sym}} = I - D^{-1/2} W D^{-1/2}</span> or <span class="math inline">L_{\text{rw}} = I - D^{-1} W</span> often behaves better than the unnormalised version on heterogeneous-degree graphs.</p>
+<p><strong>Large graphs.</strong> For a sparse <span class="math inline">W</span> with <span class="math inline">n \gg 10^3</span>, don’t call <code>eigen</code> on the full matrix — use <code>KrylovKit.jl</code> or <code>Arpack.jl</code> to extract only the lowest-few eigenpairs via iterative methods (Lanczos / Arnoldi).</p>
 </section>
-<section id="markov-chains" class="level2">
-<h2 class="anchored" data-anchor-id="markov-chains">4. Markov chains</h2>
-<p>A stochastic matrix <span class="math inline">P</span> has a stationary distribution <span class="math inline">\pi</span> satisfying <span class="math inline">\pi^T P = \pi^T</span> — a left eigenvector with eigenvalue 1.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">eigen</span>(P<span class="op">'</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> <span class="fu">argmax</span>(<span class="fu">real</span>(F.values))</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">=</span> <span class="fu">real</span>(F.vectors[<span class="op">:</span>, idx]); <span class="cn">π</span> <span class="op">./=</span> <span class="fu">sum</span>(<span class="cn">π</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="markov-chains-stationary-distributions" class="level2">
+<h2 class="anchored" data-anchor-id="markov-chains-stationary-distributions">4. Markov chains — stationary distributions</h2>
+<p><strong>The problem.</strong> A time-homogeneous Markov chain on states <span class="math inline">\{1, \ldots, n\}</span> with transition matrix <span class="math inline">P \in \mathbb{R}^{n \times n}</span> (<span class="math inline">P_{ij} = \Pr(\text{next} = j \mid \text{current} = i)</span>, rows sum to 1) evolves as <span class="math display">
+\pi_{t+1}^\top = \pi_t^\top P.
+</span> The <em>stationary distribution</em> <span class="math inline">\pi</span> satisfies <span class="math inline">\pi^\top P = \pi^\top</span> with <span class="math inline">\pi \ge 0</span> and <span class="math inline">\sum_i \pi_i = 1</span> — a <strong>left eigenvector</strong> of <span class="math inline">P</span> with eigenvalue 1.</p>
+<p><strong>Perron–Frobenius theorem.</strong> For an irreducible and aperiodic <span class="math inline">P</span> with strictly positive entries, the eigenvalue 1 is simple, has a unique strictly positive eigenvector (up to scaling), and is the largest eigenvalue in magnitude.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A 3-state toy chain (rows sum to 1)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> [<span class="fl">0.7</span> <span class="fl">0.2</span> <span class="fl">0.1</span>;</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>     <span class="fl">0.1</span> <span class="fl">0.6</span> <span class="fl">0.3</span>;</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>     <span class="fl">0.4</span> <span class="fl">0.3</span> <span class="fl">0.3</span>]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Left eigenvector of P = right eigenvector of P'</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(P<span class="op">'</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> <span class="fu">argmax</span>(<span class="fu">real</span>.(E.values))               <span class="co"># eigenvalue closest to 1</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">=</span> <span class="fu">real</span>.(E.vectors[<span class="op">:</span>, idx])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">./=</span> <span class="fu">sum</span>(<span class="cn">π</span>)                                <span class="co"># normalise to a probability vector</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Stationary distribution: "</span>, <span class="fu">round</span>.(<span class="cn">π</span>; digits<span class="op">=</span><span class="fl">4</span>))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Check: "</span>, <span class="fu">round</span>.(π<span class="ch">' * P; digits=4), " should equal π")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Alternative via linear solve.</strong> The stationary distribution also solves the linear system <span class="math inline">\pi^\top (P - I) = 0</span> with <span class="math inline">\sum_i \pi_i = 1</span>. Replace one row of <span class="math inline">P^\top - I</span> with a row of ones and set the right-hand side to <span class="math inline">e_1 = (1, 0, \ldots, 0)^\top</span>, then solve — a single linear system rather than a full eigendecomposition.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">3</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="fu">copy</span>(P<span class="op">'</span>) <span class="op">-</span> <span class="fu">I</span>(n)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>M[<span class="kw">end</span>, <span class="op">:</span>] <span class="op">.=</span> <span class="fl">1.0</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">zeros</span>(n); b[<span class="kw">end</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>π_linear <span class="op">=</span> M <span class="op">\</span> b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Why both methods matter.</strong> The eigenvector route generalises to finding the top-<span class="math inline">k</span> dominant modes (useful when the chain is not fully mixing, or for near-reducible chains). The linear-solve route is faster for a single stationary distribution on a well-mixing chain. For <em>very</em> large chains — PageRank on the web graph — neither dense method scales; iterative methods (power iteration for the dominant eigenvector, or sparse linear solvers) are standard.</p>
+</section>
+<section id="three-things-these-four-applications-share" class="level2">
+<h2 class="anchored" data-anchor-id="three-things-these-four-applications-share">Three things these four applications share</h2>
+<ol type="1">
+<li><strong>A decomposition picks the right algorithm.</strong> Least-squares wants QR or SVD, not normal equations. PCA wants SVD on the centred data, not <code>eigen</code> on the covariance. Graph clustering wants the smallest eigenvectors of a sparse symmetric matrix. Markov chains want the left eigenvector of a (usually small) dense matrix or a sparse linear solve.</li>
+<li><strong>Conditioning matters.</strong> Each of these can be computed in several equivalent ways in exact arithmetic, but the floating-point versions differ in stability by orders of magnitude. The decomposition you pick <em>is</em> a numerical decision.</li>
+<li><strong>Julia’s dispatch keeps the math readable.</strong> <code>A \ b</code>, <code>svd(X)</code>, <code>eigen(P')</code> — the code reads like the mathematical object you’d write on a whiteboard. That is the main pedagogical case for Julia on this material.</li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Boyd, Stephen &amp; Lieven Vandenberghe.</strong> <em>Introduction to Applied Linear Algebra</em> — least-squares and regularisation worked in a Julia companion. Free: <a href="https://web.stanford.edu/~boyd/vmls/" class="uri">https://web.stanford.edu/~boyd/vmls/</a>.</li>
+<li><strong>Trefethen, Lloyd N. &amp; David Bau III.</strong> <em>Numerical Linear Algebra</em>. SIAM, 1997. Stability analysis of each of the above.</li>
+<li><strong>Golub, Gene H. &amp; Charles F. Van Loan.</strong> <em>Matrix Computations</em> (4th ed.). Johns Hopkins, 2013. The reference for eigenvalue algorithms including sparse Krylov methods for large Laplacians.</li>
+<li><strong>von Luxburg, Ulrike.</strong> “A tutorial on spectral clustering.” <em>Statistics and Computing</em>, 17:395–416, 2007. The canonical reference for the Laplacian and spectral clustering.</li>
+<li><strong>MIT OCW 18.06 Linear Algebra</strong> (Gilbert Strang). <a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" class="uri">https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/</a>. For the geometric intuition behind every application in this lecture.</li>
+</ul>
 </section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p>Return to <a href="../index.html">course home</a> or start with <a href="../labs/01-first-contact.html">Lab 1 · Julia first contact</a>.</p>
+<p>Return to the <a href="../index.html">course home</a>, work through <a href="../labs/01-first-contact.html">Lab 1 — First contact</a>, or dive into the <a href="../exercises.html">12-exercise bank</a>.</p>
 
 
 <!-- -->
@@ -1205,61 +1333,209 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Applications"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Least squares, PCA, graph Laplacians, Markov chains"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">### Status</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Draft outline — each application will get a full worked example + Julia implementation.</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Least-squares regression</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>Given $A \in \mathbb{R}^{m \times n}$ (predictors) and $y \in \mathbb{R}^m$ (responses), solve</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>\min_{x} <span class="sc">\|</span>A x - y<span class="sc">\|</span>_2^2.</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>Closed form via normal equations (Cholesky) or via QR. Julia:</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>x̂ <span class="op">=</span> A <span class="op">\</span> y    <span class="co"># Julia picks QR (or Cholesky if A'A is PD)</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Principal Component Analysis</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>Centre the columns of $X$, compute the SVD $X = U \Sigma V^T$, project onto the first $k$ right-singular vectors.</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>X_centred <span class="op">=</span> X <span class="op">.-</span> <span class="fu">mean</span>(X; dims<span class="op">=</span><span class="fl">1</span>)</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(X_centred)</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> X_centred <span class="op">*</span> F.V[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k]    <span class="co"># k-dim PC projection</span></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Graph Laplacians</span></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>For a graph with adjacency matrix $W$ and degree matrix $D$, the Laplacian is $L = D - W$. Spectrum tells you about connectivity, bottlenecks, spectral clustering.</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">SparseArrays</span></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">Diagonal</span>(<span class="fu">sum</span>(W; dims<span class="op">=</span><span class="fl">2</span>)[<span class="op">:</span>]) <span class="op">-</span> W</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>λ, V <span class="op">=</span> <span class="fu">eigen</span>(<span class="fu">Matrix</span>(L))     <span class="co"># for small sparse graphs; use Arnoldi for large</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Markov chains</span></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>A stochastic matrix $P$ has a stationary distribution $\pi$ satisfying $\pi^T P = \pi^T$ — a left eigenvector with eigenvalue 1.</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">eigen</span>(P<span class="op">'</span>)</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> <span class="fu">argmax</span>(<span class="fu">real</span>(F.values))</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">=</span> <span class="fu">real</span>(F.vectors[<span class="op">:</span>, idx]); <span class="cn">π</span> <span class="op">./=</span> <span class="fu">sum</span>(<span class="cn">π</span>)</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>Return to <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span> or start with <span class="co">[</span><span class="ot">Lab 1 · Julia first contact</span><span class="co">](../labs/01-first-contact.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "5 · Applications"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Least squares, PCA, graph Laplacians, Markov chains — four worked examples in Julia"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Four canonical applications of linear algebra worked end-to-end in Julia: least-squares regression with regularisation, PCA via SVD, spectral clustering with the graph Laplacian, and stationary distributions of Markov chains."</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Solve a least-squares problem four ways in Julia, understand why they give the same (or different) answers, and use ridge regularisation on an ill-conditioned problem.</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Compute PCA via SVD on a centred data matrix, interpret variance-explained, and project onto the top components.</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Build a graph Laplacian from an adjacency matrix and use its spectrum for 2-way spectral clustering.</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Find the stationary distribution of a Markov chain as a left eigenvector of the transition matrix.</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>Each section has runnable Julia code and a pointer to the decomposition from <span class="co">[</span><span class="ot">Lecture 4</span><span class="co">](04-decompositions.qmd)</span> it leans on.</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Least-squares regression</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>**The problem.** Given design matrix $A \in \mathbb{R}^{m \times n}$ (features) and target $y \in \mathbb{R}^m$, find</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>\hat x = \arg\min_x <span class="sc">\|</span>Ax - y<span class="sc">\|</span>_2^2.</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>**Closed-form solutions** — four equivalent ways:</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> <span class="fl">200</span>, <span class="fl">5</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(m, n)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> A <span class="op">*</span> <span class="fu">randn</span>(n) <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="fu">randn</span>(m)     <span class="co"># true signal + noise</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="co"># (a) Backslash — Julia dispatches to QR for tall-and-thin full-rank A</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>x_bs <span class="op">=</span> A <span class="op">\</span> y</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="co"># (b) Normal equations — form A'A, Cholesky-solve</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>x_ne <span class="op">=</span> (A<span class="op">'</span> <span class="op">*</span> A) <span class="op">\</span> (A<span class="op">'</span> <span class="op">*</span> y)</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co"># (c) QR directly</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>x_qr <span class="op">=</span> F <span class="op">\</span> y                           <span class="co"># equivalent to A \ y here</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="co"># (d) SVD / pseudoinverse — works even for rank-deficient A</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>x_svd <span class="op">=</span> <span class="fu">pinv</span>(A) <span class="op">*</span> y</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>All four agree to machine precision on this well-conditioned example. **They diverge on ill-conditioned problems** — normal equations square the condition number (see [Lecture 4](04-decompositions.qmd#qr-least-squares-and-orthogonal-change-of-basis)). The practical order of preference is **backslash → QR → SVD → normal equations** — i.e., use normal equations only when you've verified $A$ is well-conditioned or when forming $A^\top A$ is unavoidable for other reasons.</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>**Ridge regression.** When $A$ is ill-conditioned or $m &lt; n$, add a quadratic penalty:</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>\hat x_\lambda = \arg\min_x <span class="sc">\|</span>Ax - y<span class="sc">\|</span>_2^2 + \lambda <span class="sc">\|</span>x<span class="sc">\|</span>_2^2 = (A^\top A + \lambda I)^{-1} A^\top y.</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a>Equivalently, solve the augmented least-squares $\min_x <span class="sc">\|</span>\tilde A x - \tilde y<span class="sc">\|</span>_2^2$ where $\tilde A = \begin{bmatrix} A <span class="sc">\\</span> \sqrt{\lambda} I \end{bmatrix}$ and $\tilde y = \begin{bmatrix} y <span class="sc">\\</span> 0 \end{bmatrix}$ — then plain QR gives the answer without squaring the condition number.</span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>λ <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a>Ã <span class="op">=</span> <span class="fu">vcat</span>(A, <span class="fu">sqrt</span>(λ) <span class="op">*</span> <span class="fu">I</span>(n))              <span class="co"># (m+n) × n</span></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>ỹ <span class="op">=</span> <span class="fu">vcat</span>(y, <span class="fu">zeros</span>(n))                     <span class="co"># (m+n)</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>x_ridge <span class="op">=</span> Ã <span class="op">\</span> ỹ                           <span class="co"># QR under the hood, stable</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>See Boyd &amp; Vandenberghe, *Introduction to Applied Linear Algebra*, chapter on regularisation, for the geometric interpretation.</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Principal Component Analysis</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>**The problem.** Given a data matrix $X \in \mathbb{R}^{n \times d}$ with $n$ samples and $d$ features, find a low-dimensional representation that captures the most variance.</span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>**Recipe via SVD.**</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Centre each column: $X_c = X - \mathbf{1} \bar x^\top$, where $\bar x$ is the column-mean vector.</span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>SVD: $X_c = U \Sigma V^\top$.</span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>The $j$-th principal-component direction is the $j$-th column of $V$.</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>The variance explained by component $j$ is $\sigma_j^2 / (n - 1)$.</span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Project onto the top $k$ components: $\text{scores} = X_c V<span class="co">[</span><span class="ot">:, 1:k</span><span class="co">]</span>$.</span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">Statistics</span>, <span class="bu">Random</span></span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a><span class="bu">Random</span>.<span class="fu">seed!</span>(<span class="fl">1</span>)</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a><span class="co"># Toy dataset: 2 clusters in 10 dimensions</span></span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>n, d <span class="op">=</span> <span class="fl">200</span>, <span class="fl">10</span></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>μ<span class="fl">1</span>, μ<span class="fl">2</span> <span class="op">=</span> <span class="fu">randn</span>(d), <span class="fu">randn</span>(d) <span class="op">.+</span> <span class="fl">3</span></span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> <span class="fu">vcat</span>(μ<span class="fl">1</span><span class="op">'</span> <span class="op">.+</span> <span class="fl">0.5</span> <span class="op">.*</span> <span class="fu">randn</span>(n <span class="op">÷</span> <span class="fl">2</span>, d),</span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>         μ<span class="fl">2</span><span class="op">'</span> <span class="op">.+</span> <span class="fl">0.5</span> <span class="op">.*</span> <span class="fu">randn</span>(n <span class="op">÷</span> <span class="fl">2</span>, d))</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a><span class="co"># PCA</span></span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a>Xc <span class="op">=</span> X <span class="op">.-</span> <span class="fu">mean</span>(X; dims<span class="op">=</span><span class="fl">1</span>)                 <span class="co"># centre</span></span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(Xc)</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>variance_explained <span class="op">=</span> F.S <span class="op">.^</span> <span class="fl">2</span> <span class="op">./</span> (n <span class="op">-</span> <span class="fl">1</span>)</span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>cum_var <span class="op">=</span> <span class="fu">cumsum</span>(variance_explained) <span class="op">./</span> <span class="fu">sum</span>(variance_explained)</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Variance explained by first 3 PCs: "</span>,</span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a>        <span class="fu">round</span>.(cum_var[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]; digits<span class="op">=</span><span class="fl">3</span>))</span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> Xc <span class="op">*</span> F.V[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>]                 <span class="co"># project onto top 2 PCs</span></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a>**Interpretation.** <span class="in">`cum_var[1]`</span> being close to 1 means a single direction captures almost all variance — the data is nearly one-dimensional in the 10-dim ambient space. For the two-cluster toy above, cumulative variance jumps sharply at the first component.</span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a>**Why SVD and not `eigen(Xc' * Xc)`.** Forming $X_c^\top X_c$ squares the condition number of $X_c$. SVD computes the same decomposition directly on $X_c$ and is numerically preferred — the exact mirror of the least-squares-vs-normal-equations argument.</span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a>See also <span class="in">`MultivariateStats.jl`</span> for a packaged <span class="in">`fit(PCA, X)`</span> interface if you'd rather not do the SVD manually.</span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Graph Laplacian — spectral clustering</span></span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>**The problem.** Given a graph $G = (V, E)$ with symmetric non-negative adjacency $W$, cluster the vertices into $k$ groups so that within-cluster edge weight is maximised and between-cluster edge weight is minimised.</span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>**The Laplacian.** Let $D$ be the diagonal degree matrix with $D_{ii} = \sum_j W_{ij}$. The *unnormalised Laplacian* is</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a>L = D - W.</span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>Properties:</span>
+<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$L$ is symmetric, positive-semidefinite.</span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$L \mathbf{1} = 0$, so $0$ is always an eigenvalue with eigenvector the constant vector $\mathbf{1}$.</span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The *multiplicity* of eigenvalue 0 equals the number of connected components.</span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>The eigenvector for the smallest *nonzero* eigenvalue (the Fiedler vector) encodes the "best" 2-way cut: vertices with positive entries in one cluster, negative in the other.</span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span>, <span class="bu">SparseArrays</span></span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a><span class="co"># A toy barbell graph: two 5-cliques connected by a single edge</span></span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">10</span></span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> <span class="fu">zeros</span>(n, n)</span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a><span class="co"># first clique</span></span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, j <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>; i <span class="op">!=</span> j <span class="op">&amp;&amp;</span> (W[i, j] <span class="op">=</span> <span class="fl">1.0</span>); <span class="cf">end</span></span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a><span class="co"># second clique</span></span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span>, j <span class="kw">in</span> <span class="fl">6</span><span class="op">:</span><span class="fl">10</span>; i <span class="op">!=</span> j <span class="op">&amp;&amp;</span> (W[i, j] <span class="op">=</span> <span class="fl">1.0</span>); <span class="cf">end</span></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a><span class="co"># bridge</span></span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>W[<span class="fl">5</span>, <span class="fl">6</span>] <span class="op">=</span> W[<span class="fl">6</span>, <span class="fl">5</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="fu">Diagonal</span>(<span class="fu">vec</span>(<span class="fu">sum</span>(W; dims<span class="op">=</span><span class="fl">2</span>))) <span class="op">-</span> W     <span class="co"># 10×10 Laplacian</span></span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(<span class="fu">Symmetric</span>(L))</span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Smallest 3 eigenvalues: "</span>, <span class="fu">round</span>.(E.values[<span class="fl">1</span><span class="op">:</span><span class="fl">3</span>]; digits<span class="op">=</span><span class="fl">3</span>))</span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a>fiedler <span class="op">=</span> E.vectors[<span class="op">:</span>, <span class="fl">2</span>]                 <span class="co"># Fiedler vector = 2nd smallest eigval</span></span>
+<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a>cluster <span class="op">=</span> <span class="fu">sign</span>.(fiedler)                  <span class="co"># ±1 gives the 2-way cut</span></span>
+<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a>The sign of the Fiedler vector will cleanly separate vertices 1–5 from 6–10 — the two cliques — with the bridge edge straddling the cut.</span>
+<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a>**For $k &gt; 2$ clusters**: stack the first $k$ nontrivial eigenvectors as columns of an $n \times k$ matrix and run k-means on its *rows*. The classical reference is von Luxburg's "A tutorial on spectral clustering" (*Statistics and Computing*, 17:395–416, 2007), and the normalised Laplacian $L_{\text{sym}} = I - D^{-1/2} W D^{-1/2}$ or $L_{\text{rw}} = I - D^{-1} W$ often behaves better than the unnormalised version on heterogeneous-degree graphs.</span>
+<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a>**Large graphs.** For a sparse $W$ with $n \gg 10^3$, don't call <span class="in">`eigen`</span> on the full matrix — use <span class="in">`KrylovKit.jl`</span> or <span class="in">`Arpack.jl`</span> to extract only the lowest-few eigenpairs via iterative methods (Lanczos / Arnoldi).</span>
+<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Markov chains — stationary distributions</span></span>
+<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a>**The problem.** A time-homogeneous Markov chain on states $<span class="sc">\{</span>1, \ldots, n<span class="sc">\}</span>$ with transition matrix $P \in \mathbb{R}^{n \times n}$ ($P_{ij} = \Pr(\text{next} = j \mid \text{current} = i)$, rows sum to 1) evolves as</span>
+<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a>\pi_{t+1}^\top = \pi_t^\top P.</span>
+<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a>The *stationary distribution* $\pi$ satisfies $\pi^\top P = \pi^\top$ with $\pi \ge 0$ and $\sum_i \pi_i = 1$ — a **left eigenvector** of $P$ with eigenvalue 1.</span>
+<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a>**Perron–Frobenius theorem.** For an irreducible and aperiodic $P$ with strictly positive entries, the eigenvalue 1 is simple, has a unique strictly positive eigenvector (up to scaling), and is the largest eigenvalue in magnitude.</span>
+<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a><span class="co"># A 3-state toy chain (rows sum to 1)</span></span>
+<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> [<span class="fl">0.7</span> <span class="fl">0.2</span> <span class="fl">0.1</span>;</span>
+<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>     <span class="fl">0.1</span> <span class="fl">0.6</span> <span class="fl">0.3</span>;</span>
+<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a>     <span class="fl">0.4</span> <span class="fl">0.3</span> <span class="fl">0.3</span>]</span>
+<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a><span class="co"># Left eigenvector of P = right eigenvector of P'</span></span>
+<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(P<span class="op">'</span>)</span>
+<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a>idx <span class="op">=</span> <span class="fu">argmax</span>(<span class="fu">real</span>.(E.values))               <span class="co"># eigenvalue closest to 1</span></span>
+<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">=</span> <span class="fu">real</span>.(E.vectors[<span class="op">:</span>, idx])</span>
+<span id="cb7-169"><a href="#cb7-169" aria-hidden="true" tabindex="-1"></a><span class="cn">π</span> <span class="op">./=</span> <span class="fu">sum</span>(<span class="cn">π</span>)                                <span class="co"># normalise to a probability vector</span></span>
+<span id="cb7-170"><a href="#cb7-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Stationary distribution: "</span>, <span class="fu">round</span>.(<span class="cn">π</span>; digits<span class="op">=</span><span class="fl">4</span>))</span>
+<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a><span class="fu">println</span>(<span class="st">"Check: "</span>, <span class="fu">round</span>.(π<span class="ch">' * P; digits=4), " should equal π")</span></span>
+<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-174"><a href="#cb7-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-175"><a href="#cb7-175" aria-hidden="true" tabindex="-1"></a>**Alternative via linear solve.** The stationary distribution also solves the linear system $\pi^\top (P - I) = 0$ with $\sum_i \pi_i = 1$. Replace one row of $P^\top - I$ with a row of ones and set the right-hand side to $e_1 = (1, 0, \ldots, 0)^\top$, then solve — a single linear system rather than a full eigendecomposition.</span>
+<span id="cb7-176"><a href="#cb7-176" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-177"><a href="#cb7-177" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-178"><a href="#cb7-178" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="fl">3</span></span>
+<span id="cb7-179"><a href="#cb7-179" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="fu">copy</span>(P<span class="op">'</span>) <span class="op">-</span> <span class="fu">I</span>(n)</span>
+<span id="cb7-180"><a href="#cb7-180" aria-hidden="true" tabindex="-1"></a>M[<span class="kw">end</span>, <span class="op">:</span>] <span class="op">.=</span> <span class="fl">1.0</span></span>
+<span id="cb7-181"><a href="#cb7-181" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">zeros</span>(n); b[<span class="kw">end</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb7-182"><a href="#cb7-182" aria-hidden="true" tabindex="-1"></a>π_linear <span class="op">=</span> M <span class="op">\</span> b</span>
+<span id="cb7-183"><a href="#cb7-183" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-184"><a href="#cb7-184" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-185"><a href="#cb7-185" aria-hidden="true" tabindex="-1"></a>**Why both methods matter.** The eigenvector route generalises to finding the top-$k$ dominant modes (useful when the chain is not fully mixing, or for near-reducible chains). The linear-solve route is faster for a single stationary distribution on a well-mixing chain. For *very* large chains — PageRank on the web graph — neither dense method scales; iterative methods (power iteration for the dominant eigenvector, or sparse linear solvers) are standard.</span>
+<span id="cb7-186"><a href="#cb7-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-187"><a href="#cb7-187" aria-hidden="true" tabindex="-1"></a><span class="fu">## Three things these four applications share</span></span>
+<span id="cb7-188"><a href="#cb7-188" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-189"><a href="#cb7-189" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**A decomposition picks the right algorithm.** Least-squares wants QR or SVD, not normal equations. PCA wants SVD on the centred data, not <span class="in">`eigen`</span> on the covariance. Graph clustering wants the smallest eigenvectors of a sparse symmetric matrix. Markov chains want the left eigenvector of a (usually small) dense matrix or a sparse linear solve.</span>
+<span id="cb7-190"><a href="#cb7-190" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Conditioning matters.** Each of these can be computed in several equivalent ways in exact arithmetic, but the floating-point versions differ in stability by orders of magnitude. The decomposition you pick *is* a numerical decision.</span>
+<span id="cb7-191"><a href="#cb7-191" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Julia's dispatch keeps the math readable.** <span class="in">`A \ b`</span>, <span class="in">`svd(X)`</span>, <span class="in">`eigen(P')`</span> — the code reads like the mathematical object you'd write on a whiteboard. That is the main pedagogical case for Julia on this material.</span>
+<span id="cb7-192"><a href="#cb7-192" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-193"><a href="#cb7-193" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb7-194"><a href="#cb7-194" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-195"><a href="#cb7-195" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Boyd, Stephen &amp; Lieven Vandenberghe.** *Introduction to Applied Linear Algebra* — least-squares and regularisation worked in a Julia companion. Free: <span class="ot">&lt;https://web.stanford.edu/~boyd/vmls/&gt;</span>.</span>
+<span id="cb7-196"><a href="#cb7-196" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Trefethen, Lloyd N. &amp; David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. Stability analysis of each of the above.</span>
+<span id="cb7-197"><a href="#cb7-197" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Golub, Gene H. &amp; Charles F. Van Loan.** *Matrix Computations* (4th ed.). Johns Hopkins, 2013. The reference for eigenvalue algorithms including sparse Krylov methods for large Laplacians.</span>
+<span id="cb7-198"><a href="#cb7-198" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**von Luxburg, Ulrike.** "A tutorial on spectral clustering." *Statistics and Computing*, 17:395–416, 2007. The canonical reference for the Laplacian and spectral clustering.</span>
+<span id="cb7-199"><a href="#cb7-199" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**MIT OCW 18.06 Linear Algebra** (Gilbert Strang). <span class="ot">&lt;https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/&gt;</span>. For the geometric intuition behind every application in this lecture.</span>
+<span id="cb7-200"><a href="#cb7-200" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-201"><a href="#cb7-201" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb7-202"><a href="#cb7-202" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-203"><a href="#cb7-203" aria-hidden="true" tabindex="-1"></a>Return to the <span class="co">[</span><span class="ot">course home</span><span class="co">](../index.qmd)</span>, work through <span class="co">[</span><span class="ot">Lab 1 — First contact</span><span class="co">](../labs/01-first-contact.qmd)</span>, or dive into the <span class="co">[</span><span class="ot">12-exercise bank</span><span class="co">](../exercises.qmd)</span>.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

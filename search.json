@@ -34,7 +34,7 @@
     "href": "index.html#lectures",
     "title": "Applied Linear Algebra with Julia",
     "section": "Lectures",
-    "text": "Lectures\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\n1 · Why Julia, for linear algebra?\n\n\nSyntax, speed, and dispatch — and an honest look at the trade-offs\n\n\n\n\n\n\n2 · Vectors and matrices in Julia\n\n\nColumn convention, broadcasting, and the standard library\n\n\n\n\n\n\n3 · Linear maps and matrix representations\n\n\nFrom the abstract map to the concrete matrix, and back\n\n\n\n\n\n\n4 · Four canonical decompositions\n\n\nLU, QR, Cholesky, SVD — what they are and when to use which\n\n\n\n\n\n\n5 · Applications\n\n\nLeast squares, PCA, graph Laplacians, Markov chains\n\n\n\n\n\n\nNo matching items",
+    "text": "Lectures\n\n\n\n\n\n\nTitle\n\n\n\nSubtitle\n\n\n\n\n\n\n\n\n1 · Why Julia, for linear algebra?\n\n\nSyntax, speed, and dispatch — and an honest look at the trade-offs\n\n\n\n\n\n\n2 · Vectors and matrices in Julia\n\n\nColumn convention, broadcasting, and the standard library\n\n\n\n\n\n\n3 · Linear maps and matrix representations\n\n\nFrom the abstract map to the concrete matrix, and back\n\n\n\n\n\n\n4 · Four canonical decompositions\n\n\nLU, QR, Cholesky, SVD — existence, cost, stability, when to use\n\n\n\n\n\n\n5 · Applications\n\n\nLeast squares, PCA, graph Laplacians, Markov chains — four worked examples in Julia\n\n\n\n\n\n\nNo matching items",
     "crumbs": [
       "Overview"
     ]
@@ -74,7 +74,19 @@
     "href": "lectures/05-applications.html",
     "title": "5 · Applications",
     "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — each application will get a full worked example + Julia implementation.",
+    "text": "By the end of this page you’ll be able to:\n\nSolve a least-squares problem four ways in Julia, understand why they give the same (or different) answers, and use ridge regularisation on an ill-conditioned problem.\nCompute PCA via SVD on a centred data matrix, interpret variance-explained, and project onto the top components.\nBuild a graph Laplacian from an adjacency matrix and use its spectrum for 2-way spectral clustering.\nFind the stationary distribution of a Markov chain as a left eigenvector of the transition matrix.\n\nEach section has runnable Julia code and a pointer to the decomposition from Lecture 4 it leans on.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#what-youll-get-from-this-lecture",
+    "href": "lectures/05-applications.html#what-youll-get-from-this-lecture",
+    "title": "5 · Applications",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nSolve a least-squares problem four ways in Julia, understand why they give the same (or different) answers, and use ridge regularisation on an ill-conditioned problem.\nCompute PCA via SVD on a centred data matrix, interpret variance-explained, and project onto the top components.\nBuild a graph Laplacian from an adjacency matrix and use its spectrum for 2-way spectral clustering.\nFind the stationary distribution of a Markov chain as a left eigenvector of the transition matrix.\n\nEach section has runnable Julia code and a pointer to the decomposition from Lecture 4 it leans on.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -86,7 +98,7 @@
     "href": "lectures/05-applications.html#least-squares-regression",
     "title": "5 · Applications",
     "section": "1. Least-squares regression",
-    "text": "1. Least-squares regression\nGiven A \\in \\mathbb{R}^{m \\times n} (predictors) and y \\in \\mathbb{R}^m (responses), solve \n\\min_{x} \\|A x - y\\|_2^2.\n Closed form via normal equations (Cholesky) or via QR. Julia:\nx̂ = A \\ y    # Julia picks QR (or Cholesky if A'A is PD)",
+    "text": "1. Least-squares regression\nThe problem. Given design matrix A \\in \\mathbb{R}^{m \\times n} (features) and target y \\in \\mathbb{R}^m, find \n\\hat x = \\arg\\min_x \\|Ax - y\\|_2^2.\n\nClosed-form solutions — four equivalent ways:\nusing LinearAlgebra, Statistics\n\nm, n = 200, 5\nA = randn(m, n)\ny = A * randn(n) + 0.1 * randn(m)     # true signal + noise\n\n# (a) Backslash — Julia dispatches to QR for tall-and-thin full-rank A\nx_bs = A \\ y\n\n# (b) Normal equations — form A'A, Cholesky-solve\nx_ne = (A' * A) \\ (A' * y)\n\n# (c) QR directly\nF = qr(A)\nx_qr = F \\ y                           # equivalent to A \\ y here\n\n# (d) SVD / pseudoinverse — works even for rank-deficient A\nx_svd = pinv(A) * y\nAll four agree to machine precision on this well-conditioned example. They diverge on ill-conditioned problems — normal equations square the condition number (see Lecture 4). The practical order of preference is backslash → QR → SVD → normal equations — i.e., use normal equations only when you’ve verified A is well-conditioned or when forming A^\\top A is unavoidable for other reasons.\nRidge regression. When A is ill-conditioned or m &lt; n, add a quadratic penalty: \n\\hat x_\\lambda = \\arg\\min_x \\|Ax - y\\|_2^2 + \\lambda \\|x\\|_2^2 = (A^\\top A + \\lambda I)^{-1} A^\\top y.\n Equivalently, solve the augmented least-squares \\min_x \\|\\tilde A x - \\tilde y\\|_2^2 where \\tilde A = \\begin{bmatrix} A \\\\ \\sqrt{\\lambda} I \\end{bmatrix} and \\tilde y = \\begin{bmatrix} y \\\\ 0 \\end{bmatrix} — then plain QR gives the answer without squaring the condition number.\nλ = 0.1\nÃ = vcat(A, sqrt(λ) * I(n))              # (m+n) × n\nỹ = vcat(y, zeros(n))                     # (m+n)\nx_ridge = Ã \\ ỹ                           # QR under the hood, stable\nSee Boyd & Vandenberghe, Introduction to Applied Linear Algebra, chapter on regularisation, for the geometric interpretation.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -98,7 +110,7 @@
     "href": "lectures/05-applications.html#principal-component-analysis",
     "title": "5 · Applications",
     "section": "2. Principal Component Analysis",
-    "text": "2. Principal Component Analysis\nCentre the columns of X, compute the SVD X = U \\Sigma V^T, project onto the first k right-singular vectors.\nX_centred = X .- mean(X; dims=1)\nF = svd(X_centred)\nscores = X_centred * F.V[:, 1:k]    # k-dim PC projection",
+    "text": "2. Principal Component Analysis\nThe problem. Given a data matrix X \\in \\mathbb{R}^{n \\times d} with n samples and d features, find a low-dimensional representation that captures the most variance.\nRecipe via SVD.\n\nCentre each column: X_c = X - \\mathbf{1} \\bar x^\\top, where \\bar x is the column-mean vector.\nSVD: X_c = U \\Sigma V^\\top.\nThe j-th principal-component direction is the j-th column of V.\nThe variance explained by component j is \\sigma_j^2 / (n - 1).\nProject onto the top k components: \\text{scores} = X_c V[:, 1:k].\n\nusing LinearAlgebra, Statistics, Random\nRandom.seed!(1)\n\n# Toy dataset: 2 clusters in 10 dimensions\nn, d = 200, 10\nμ1, μ2 = randn(d), randn(d) .+ 3\nX = vcat(μ1' .+ 0.5 .* randn(n ÷ 2, d),\n         μ2' .+ 0.5 .* randn(n ÷ 2, d))\n\n# PCA\nXc = X .- mean(X; dims=1)                 # centre\nF = svd(Xc)\nvariance_explained = F.S .^ 2 ./ (n - 1)\ncum_var = cumsum(variance_explained) ./ sum(variance_explained)\n\nprintln(\"Variance explained by first 3 PCs: \",\n        round.(cum_var[1:3]; digits=3))\n\nscores = Xc * F.V[:, 1:2]                 # project onto top 2 PCs\nInterpretation. cum_var[1] being close to 1 means a single direction captures almost all variance — the data is nearly one-dimensional in the 10-dim ambient space. For the two-cluster toy above, cumulative variance jumps sharply at the first component.\nWhy SVD and not eigen(Xc' * Xc). Forming X_c^\\top X_c squares the condition number of X_c. SVD computes the same decomposition directly on X_c and is numerically preferred — the exact mirror of the least-squares-vs-normal-equations argument.\nSee also MultivariateStats.jl for a packaged fit(PCA, X) interface if you’d rather not do the SVD manually.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -106,11 +118,11 @@
     ]
   },
   {
-    "objectID": "lectures/05-applications.html#graph-laplacians",
-    "href": "lectures/05-applications.html#graph-laplacians",
+    "objectID": "lectures/05-applications.html#graph-laplacian-spectral-clustering",
+    "href": "lectures/05-applications.html#graph-laplacian-spectral-clustering",
     "title": "5 · Applications",
-    "section": "3. Graph Laplacians",
-    "text": "3. Graph Laplacians\nFor a graph with adjacency matrix W and degree matrix D, the Laplacian is L = D - W. Spectrum tells you about connectivity, bottlenecks, spectral clustering.\nusing SparseArrays\nL = Diagonal(sum(W; dims=2)[:]) - W\nλ, V = eigen(Matrix(L))     # for small sparse graphs; use Arnoldi for large",
+    "section": "3. Graph Laplacian — spectral clustering",
+    "text": "3. Graph Laplacian — spectral clustering\nThe problem. Given a graph G = (V, E) with symmetric non-negative adjacency W, cluster the vertices into k groups so that within-cluster edge weight is maximised and between-cluster edge weight is minimised.\nThe Laplacian. Let D be the diagonal degree matrix with D_{ii} = \\sum_j W_{ij}. The unnormalised Laplacian is \nL = D - W.\n Properties:\n\nL is symmetric, positive-semidefinite.\nL \\mathbf{1} = 0, so 0 is always an eigenvalue with eigenvector the constant vector \\mathbf{1}.\nThe multiplicity of eigenvalue 0 equals the number of connected components.\nThe eigenvector for the smallest nonzero eigenvalue (the Fiedler vector) encodes the “best” 2-way cut: vertices with positive entries in one cluster, negative in the other.\n\nusing LinearAlgebra, SparseArrays\n\n# A toy barbell graph: two 5-cliques connected by a single edge\nn = 10\nW = zeros(n, n)\n# first clique\nfor i in 1:5, j in 1:5; i != j && (W[i, j] = 1.0); end\n# second clique\nfor i in 6:10, j in 6:10; i != j && (W[i, j] = 1.0); end\n# bridge\nW[5, 6] = W[6, 5] = 1.0\n\nL = Diagonal(vec(sum(W; dims=2))) - W     # 10×10 Laplacian\nE = eigen(Symmetric(L))\n\nprintln(\"Smallest 3 eigenvalues: \", round.(E.values[1:3]; digits=3))\nfiedler = E.vectors[:, 2]                 # Fiedler vector = 2nd smallest eigval\ncluster = sign.(fiedler)                  # ±1 gives the 2-way cut\nThe sign of the Fiedler vector will cleanly separate vertices 1–5 from 6–10 — the two cliques — with the bridge edge straddling the cut.\nFor k &gt; 2 clusters: stack the first k nontrivial eigenvectors as columns of an n \\times k matrix and run k-means on its rows. The classical reference is von Luxburg’s “A tutorial on spectral clustering” (Statistics and Computing, 17:395–416, 2007), and the normalised Laplacian L_{\\text{sym}} = I - D^{-1/2} W D^{-1/2} or L_{\\text{rw}} = I - D^{-1} W often behaves better than the unnormalised version on heterogeneous-degree graphs.\nLarge graphs. For a sparse W with n \\gg 10^3, don’t call eigen on the full matrix — use KrylovKit.jl or Arpack.jl to extract only the lowest-few eigenpairs via iterative methods (Lanczos / Arnoldi).",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -118,11 +130,35 @@
     ]
   },
   {
-    "objectID": "lectures/05-applications.html#markov-chains",
-    "href": "lectures/05-applications.html#markov-chains",
+    "objectID": "lectures/05-applications.html#markov-chains-stationary-distributions",
+    "href": "lectures/05-applications.html#markov-chains-stationary-distributions",
     "title": "5 · Applications",
-    "section": "4. Markov chains",
-    "text": "4. Markov chains\nA stochastic matrix P has a stationary distribution \\pi satisfying \\pi^T P = \\pi^T — a left eigenvector with eigenvalue 1.\nF = eigen(P')\nidx = argmax(real(F.values))\nπ = real(F.vectors[:, idx]); π ./= sum(π)",
+    "section": "4. Markov chains — stationary distributions",
+    "text": "4. Markov chains — stationary distributions\nThe problem. A time-homogeneous Markov chain on states \\{1, \\ldots, n\\} with transition matrix P \\in \\mathbb{R}^{n \\times n} (P_{ij} = \\Pr(\\text{next} = j \\mid \\text{current} = i), rows sum to 1) evolves as \n\\pi_{t+1}^\\top = \\pi_t^\\top P.\n The stationary distribution \\pi satisfies \\pi^\\top P = \\pi^\\top with \\pi \\ge 0 and \\sum_i \\pi_i = 1 — a left eigenvector of P with eigenvalue 1.\nPerron–Frobenius theorem. For an irreducible and aperiodic P with strictly positive entries, the eigenvalue 1 is simple, has a unique strictly positive eigenvector (up to scaling), and is the largest eigenvalue in magnitude.\nusing LinearAlgebra\n\n# A 3-state toy chain (rows sum to 1)\nP = [0.7 0.2 0.1;\n     0.1 0.6 0.3;\n     0.4 0.3 0.3]\n\n# Left eigenvector of P = right eigenvector of P'\nE = eigen(P')\nidx = argmax(real.(E.values))               # eigenvalue closest to 1\nπ = real.(E.vectors[:, idx])\nπ ./= sum(π)                                # normalise to a probability vector\n\nprintln(\"Stationary distribution: \", round.(π; digits=4))\nprintln(\"Check: \", round.(π' * P; digits=4), \" should equal π\")\nAlternative via linear solve. The stationary distribution also solves the linear system \\pi^\\top (P - I) = 0 with \\sum_i \\pi_i = 1. Replace one row of P^\\top - I with a row of ones and set the right-hand side to e_1 = (1, 0, \\ldots, 0)^\\top, then solve — a single linear system rather than a full eigendecomposition.\nn = 3\nM = copy(P') - I(n)\nM[end, :] .= 1.0\nb = zeros(n); b[end] = 1.0\nπ_linear = M \\ b\nWhy both methods matter. The eigenvector route generalises to finding the top-k dominant modes (useful when the chain is not fully mixing, or for near-reducible chains). The linear-solve route is faster for a single stationary distribution on a well-mixing chain. For very large chains — PageRank on the web graph — neither dense method scales; iterative methods (power iteration for the dominant eigenvector, or sparse linear solvers) are standard.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#three-things-these-four-applications-share",
+    "href": "lectures/05-applications.html#three-things-these-four-applications-share",
+    "title": "5 · Applications",
+    "section": "Three things these four applications share",
+    "text": "Three things these four applications share\n\nA decomposition picks the right algorithm. Least-squares wants QR or SVD, not normal equations. PCA wants SVD on the centred data, not eigen on the covariance. Graph clustering wants the smallest eigenvectors of a sparse symmetric matrix. Markov chains want the left eigenvector of a (usually small) dense matrix or a sparse linear solve.\nConditioning matters. Each of these can be computed in several equivalent ways in exact arithmetic, but the floating-point versions differ in stability by orders of magnitude. The decomposition you pick is a numerical decision.\nJulia’s dispatch keeps the math readable. A \\ b, svd(X), eigen(P') — the code reads like the mathematical object you’d write on a whiteboard. That is the main pedagogical case for Julia on this material.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "5 · Applications"
+    ]
+  },
+  {
+    "objectID": "lectures/05-applications.html#references",
+    "href": "lectures/05-applications.html#references",
+    "title": "5 · Applications",
+    "section": "References",
+    "text": "References\n\nBoyd, Stephen & Lieven Vandenberghe. Introduction to Applied Linear Algebra — least-squares and regularisation worked in a Julia companion. Free: https://web.stanford.edu/~boyd/vmls/.\nTrefethen, Lloyd N. & David Bau III. Numerical Linear Algebra. SIAM, 1997. Stability analysis of each of the above.\nGolub, Gene H. & Charles F. Van Loan. Matrix Computations (4th ed.). Johns Hopkins, 2013. The reference for eigenvalue algorithms including sparse Krylov methods for large Laplacians.\nvon Luxburg, Ulrike. “A tutorial on spectral clustering.” Statistics and Computing, 17:395–416, 2007. The canonical reference for the Laplacian and spectral clustering.\nMIT OCW 18.06 Linear Algebra (Gilbert Strang). https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/. For the geometric intuition behind every application in this lecture.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -134,7 +170,7 @@
     "href": "lectures/05-applications.html#next",
     "title": "5 · Applications",
     "section": "Next",
-    "text": "Next\nReturn to course home or start with Lab 1 · Julia first contact.",
+    "text": "Next\nReturn to the course home, work through Lab 1 — First contact, or dive into the 12-exercise bank.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -146,7 +182,19 @@
     "href": "lectures/04-decompositions.html",
     "title": "4 · Four canonical decompositions",
     "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — proofs + benchmarks to follow.",
+    "text": "By the end of this page you’ll be able to:\n\nState what each of LU, QR, Cholesky, SVD computes, and which problem it solves.\nQuote the operation count for each on a dense n \\times n or m \\times n matrix.\nPick the right decomposition given the structure of the input matrix.\nRecognise when forming the normal equations A^\\top A x = A^\\top b is a numerical mistake, and QR or SVD is the correct choice.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#what-youll-get-from-this-lecture",
+    "href": "lectures/04-decompositions.html#what-youll-get-from-this-lecture",
+    "title": "4 · Four canonical decompositions",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nState what each of LU, QR, Cholesky, SVD computes, and which problem it solves.\nQuote the operation count for each on a dense n \\times n or m \\times n matrix.\nPick the right decomposition given the structure of the input matrix.\nRecognise when forming the normal equations A^\\top A x = A^\\top b is a numerical mistake, and QR or SVD is the correct choice.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -157,8 +205,8 @@
     "objectID": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
     "href": "lectures/04-decompositions.html#lu-the-general-purpose-solver",
     "title": "4 · Four canonical decompositions",
-    "section": "LU: the general-purpose solver",
-    "text": "LU: the general-purpose solver\nFor a square matrix A (possibly needing partial pivoting), factor as PA = LU with P a permutation, L unit lower triangular, U upper triangular. Then A x = b becomes two triangular solves.\nF = lu(A)                    # returns an LU factorisation object\nx = F \\ b                    # reuses the factorisation\nWhen to prefer: general dense square systems, when A has no particular structure.",
+    "section": "LU — the general-purpose solver",
+    "text": "LU — the general-purpose solver\nWhat it is. For a square A \\in \\mathbb{R}^{n \\times n}, factor as \nP A = L U,\n with P a permutation (from partial pivoting), L unit lower triangular, U upper triangular. Then Ax = b reduces to two triangular solves: Lz = Pb, then Ux = z.\nCost. \\frac{2}{3}n^3 + O(n^2) for the factorisation, O(n^2) for each subsequent back-substitution. If you need to solve Ax = b_k for many right-hand sides b_k, factor once and reuse.\nStability. Partial pivoting (row interchange to put the largest pivot on top at each step) makes LU backward stable in practice on almost every problem encountered, though the worst case grows exponentially (Wilkinson’s example). Full pivoting — permute rows and columns — is stable but rarely used because partial pivoting is good enough and faster. See Trefethen & Bau, Numerical Linear Algebra, Lectures 20–22, for the full stability analysis.\nJulia.\nusing LinearAlgebra\n\nA = randn(1000, 1000)\nb = randn(1000)\n\nF = lu(A)                    # LU with partial pivoting; returns an LU{Float64, Matrix{Float64}}\nx = F \\ b                    # fast — reuses the factorisation\nF.L, F.U, F.P                # access the factors; F.P is a permutation matrix\nWhen to use. General dense square systems with no particular structure. If A is symmetric positive-definite, Cholesky is faster. If A is rectangular or rank-deficient, use QR or SVD.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -166,11 +214,11 @@
     ]
   },
   {
-    "objectID": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
-    "href": "lectures/04-decompositions.html#qr-least-squares-orthogonal-change-of-basis",
+    "objectID": "lectures/04-decompositions.html#qr-least-squares-and-orthogonal-change-of-basis",
+    "href": "lectures/04-decompositions.html#qr-least-squares-and-orthogonal-change-of-basis",
     "title": "4 · Four canonical decompositions",
-    "section": "QR: least squares, orthogonal change of basis",
-    "text": "QR: least squares, orthogonal change of basis\nFactor A = QR with Q orthogonal (columns orthonormal), R upper triangular. Especially useful for rectangular A — least-squares \\min \\|A x - b\\|_2 becomes R x = Q^T b.\nF = qr(A)                    # thin QR for rectangular A\nx = F \\ b                    # solves least squares\nWhen to prefer: least-squares, overdetermined systems, when A is tall-and-thin.",
+    "section": "QR — least squares and orthogonal change of basis",
+    "text": "QR — least squares and orthogonal change of basis\nWhat it is. For A \\in \\mathbb{R}^{m \\times n} with m \\ge n, factor as \nA = Q R,\n with Q \\in \\mathbb{R}^{m \\times n} having orthonormal columns (Q^\\top Q = I_n) and R \\in \\mathbb{R}^{n \\times n} upper triangular. This is the thin (or “economy”) QR. The full QR extends Q to an m \\times m orthogonal matrix.\nAlgorithms. Two main routes: - Householder reflections (qr(A) default): numerically stable, 2mn^2 - \\frac{2}{3}n^3 flops. - Modified Gram–Schmidt: cheaper per step but loses orthogonality on ill-conditioned A; not used in production LAPACK.\nWhy QR for least squares. The least-squares problem \\min_x \\|Ax - b\\|^2 with A tall-and-thin (m &gt; n, full column rank) reduces to R x = Q^\\top b — a single back-substitution. The normal equations A^\\top A x = A^\\top b give the same answer in principle but form A^\\top A, which has condition number \\kappa(A^\\top A) = \\kappa(A)^2. For \\kappa(A) = 10^8 (borderline ill-conditioned) and double precision, normal equations lose 16 digits; QR loses 8. See Trefethen & Bau Lecture 19 or the exercise in Lecture 5 of this course for the derivation.\nJulia.\nm, n = 500, 50\nA = randn(m, n)\nb = randn(m)\n\nF = qr(A)                    # thin QR by default for tall-and-thin A\nx_ls = F \\ b                 # least-squares solution\n# Equivalent: A \\ b also dispatches to QR here\n\n# Explicit Q and R\nQ = Matrix(F.Q)              # m×n with orthonormal columns\nR = F.R                      # n×n upper triangular\nWhen to use. Least-squares with full-rank A. Over-determined systems. Any time A is rectangular and you don’t need the pseudoinverse.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -181,8 +229,8 @@
     "objectID": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
     "href": "lectures/04-decompositions.html#cholesky-symmetric-positive-definite-systems",
     "title": "4 · Four canonical decompositions",
-    "section": "Cholesky: symmetric positive-definite systems",
-    "text": "Cholesky: symmetric positive-definite systems\nFor A symmetric positive-definite, A = L L^T with L lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.\nF = cholesky(Symmetric(A))   # mark A as symmetric so Julia picks Cholesky\nx = F \\ b\nWhen to prefer: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.",
+    "section": "Cholesky — symmetric positive-definite systems",
+    "text": "Cholesky — symmetric positive-definite systems\nWhat it is. For A \\in \\mathbb{R}^{n \\times n} symmetric and positive-definite (all eigenvalues &gt; 0), there is a unique lower-triangular L with positive diagonal such that \nA = L L^\\top.\n Half the work of LU: a single triangular factor instead of two, and no pivoting needed.\nCost. \\frac{1}{3}n^3 + O(n^2) for the factorisation — half of LU. Triangular solves after factorisation: O(n^2) each.\nStability. Cholesky is unconditionally backward stable when it applies. If the algorithm fails (encounters a negative pivot), that is itself a certificate that A is not positive-definite.\nJulia.\n# Build a symmetric positive-definite matrix\nA = randn(100, 100)\nA = A' * A + 100I            # (A'A) is at least PSD; + 100I makes it SPD\n\nF = cholesky(Symmetric(A))   # tag A as symmetric so dispatch finds Cholesky\nx = F \\ b                    # triangular solve\n\nF.L                          # the lower-triangular factor\nF.U                          # equivalently the upper-triangular (= L')\nWhen to use. Covariance matrices, Gram matrices A^\\top A, PDE stiffness matrices, and any symmetric positive-definite system. If you suspect PD but aren’t sure, wrap in cholesky(Symmetric(A); check=false) and inspect the result.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -193,8 +241,8 @@
     "objectID": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
     "href": "lectures/04-decompositions.html#svd-the-universal-screwdriver",
     "title": "4 · Four canonical decompositions",
-    "section": "SVD: the universal screwdriver",
-    "text": "SVD: the universal screwdriver\nA = U \\Sigma V^T with U, V orthogonal and \\Sigma diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.\nF = svd(A)\nx = F.V * (F.S .\\ (F.U' * b))   # Moore–Penrose pseudoinverse × b, or just use pinv(A) * b\nWhen to prefer: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.",
+    "section": "SVD — the universal screwdriver",
+    "text": "SVD — the universal screwdriver\nWhat it is. For any A \\in \\mathbb{R}^{m \\times n}, the singular value decomposition \nA = U \\Sigma V^\\top\n with U \\in \\mathbb{R}^{m \\times m} orthogonal, V \\in \\mathbb{R}^{n \\times n} orthogonal, and \\Sigma a non-negative “diagonal” matrix of singular values \\sigma_1 \\ge \\sigma_2 \\ge \\cdots \\ge 0. Existence is unconditional — the SVD exists for every matrix, including rank-deficient, rectangular, and complex-valued ones.\nCost. O(mn \\cdot \\min(m, n)) — roughly 4mn^2 + 8n^3 for the “thin” SVD with m \\ge n. Three to five times more expensive than QR.\nEckart–Young theorem. Truncating to the top k singular triplets, A_k = \\sum_{i=1}^k \\sigma_i u_i v_i^\\top, gives the optimal rank-k approximation in both the spectral and Frobenius norm. This is the mathematical basis of PCA, image compression, latent-semantic indexing, and every “take the top few components” reduction you’ll meet.\nJulia.\nA = randn(200, 50)\nF = svd(A)\n\nF.U                           # m × min(m,n), orthogonal\nF.S                           # vector of singular values (not a matrix)\nF.V                           # n × min(m,n), orthogonal\nF.Vt                          # F.V' — the right-singular vectors as rows\n\n# Rank-k truncation (k = 5 here) — optimal low-rank approximation\nk = 5\nA_rank_k = F.U[:, 1:k] * Diagonal(F.S[1:k]) * F.Vt[1:k, :]\nPseudoinverse. The Moore–Penrose pseudoinverse A^+ = V \\Sigma^+ U^\\top (where \\Sigma^+ inverts the nonzero singular values and transposes) is one call: pinv(A). It solves rank-deficient least-squares by returning the minimum-norm solution.\nWhen to use. Rank-deficient or near-rank-deficient problems. PCA and dimensionality reduction. When you need the condition number \\kappa(A) = \\sigma_{\\max} / \\sigma_{\\min}. When you don’t know the rank in advance and need to inspect singular values to decide.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -202,11 +250,35 @@
     ]
   },
   {
-    "objectID": "lectures/04-decompositions.html#quick-selection-rule",
-    "href": "lectures/04-decompositions.html#quick-selection-rule",
+    "objectID": "lectures/04-decompositions.html#side-by-side",
+    "href": "lectures/04-decompositions.html#side-by-side",
     "title": "4 · Four canonical decompositions",
-    "section": "Quick selection rule",
-    "text": "Quick selection rule\n\n\n\nIf A is…\nUse\n\n\n\n\nSquare, general\nLU\n\n\nTall-and-thin, full rank\nQR\n\n\nSymmetric positive-definite\nCholesky\n\n\nRank-deficient or need low-rank approx\nSVD",
+    "section": "Side-by-side",
+    "text": "Side-by-side\n\n\n\n\n\n\n\n\n\n\nDecomposition\nShape of A\nCost\nBackward stable?\nWhen to pick\n\n\n\n\nLU with partial pivoting\nn \\times n, general\n\\tfrac{2}{3}n^3\nyes (in practice)\ngeneral dense square systems\n\n\nQR (Householder)\nm \\times n, m \\ge n\n2mn^2 - \\tfrac{2}{3}n^3\nyes\nleast squares, overdetermined\n\n\nCholesky\nn \\times n, symmetric PD\n\\tfrac{1}{3}n^3\nyes (unconditionally)\nSPD systems — half the work of LU\n\n\nSVD\nany m \\times n\nO(mn \\cdot \\min(m, n))\nyes\nrank-deficient, PCA, low-rank",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#a-note-on-julias-factorize-and",
+    "href": "lectures/04-decompositions.html#a-note-on-julias-factorize-and",
+    "title": "4 · Four canonical decompositions",
+    "section": "A note on Julia’s factorize and \\",
+    "text": "A note on Julia’s factorize and \\\nIf you don’t want to think about which factorisation to pick, factorize(A) inspects A’s structure and returns the appropriate factorisation. The backslash operator A \\ b uses this under the hood:\nF = factorize(A)              # dispatches on type and content: LU / QR / Cholesky / SVD\nF \\ b                          # solve using the stored factors\n\nA \\ b                          # equivalent in one line\nFor performance-critical loops where you solve Ax = b_k for many right-hand sides, hoist the factorisation out:\nF = factorize(A)              # factorise once — expensive\nxs = [F \\ b for b in bs]      # reuse the factors — cheap per solve\nThis separation (factorise expensively, solve cheaply) is the main reason to think about which factorisation at all — otherwise A \\ b just works.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "4 · Four canonical decompositions"
+    ]
+  },
+  {
+    "objectID": "lectures/04-decompositions.html#references",
+    "href": "lectures/04-decompositions.html#references",
+    "title": "4 · Four canonical decompositions",
+    "section": "References",
+    "text": "References\n\nTrefethen, Lloyd N. & David Bau III. Numerical Linear Algebra. SIAM, 1997. The reference. Each decomposition gets several lectures covering existence, algorithms, cost, and stability.\nGolub, Gene H. & Charles F. Van Loan. Matrix Computations (4th ed.). Johns Hopkins University Press, 2013. The encyclopedia; reach for it when a specialised decomposition isn’t working.\nBoyd, Stephen & Lieven Vandenberghe. Introduction to Applied Linear Algebra. Cambridge University Press. Free PDF with Julia companion: https://web.stanford.edu/~boyd/vmls/. Chapters 10–14 cover least-squares and QR with worked examples in Julia.\nJulia LinearAlgebra standard-library manual. https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/. The authoritative API reference.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -218,7 +290,7 @@
     "href": "lectures/04-decompositions.html#next",
     "title": "4 · Four canonical decompositions",
     "section": "Next",
-    "text": "Next\n→ Lecture 5 · Applications",
+    "text": "Next\n→ Lecture 5 · Applications — least-squares regression, PCA, graph Laplacians, and Markov chains worked end-to-end in Julia.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -581,7 +653,19 @@
     "href": "lectures/03-linear-maps.html",
     "title": "3 · Linear maps and matrix representations",
     "section": "",
-    "text": "WarningStatus\n\n\n\nDraft outline — full content to follow.",
+    "text": "By the end of this page you’ll be able to:\n\nState what a linear map is, and write down the matrix of a linear map once two bases are fixed.\nTransform a matrix representation under a change of basis, and recognise diagonalisation as a special case.\nIdentify the four fundamental subspaces of a matrix and compute them in Julia.\nApply the rank–nullity theorem to constrain the dimensions of those subspaces.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#what-youll-get-from-this-lecture",
+    "href": "lectures/03-linear-maps.html#what-youll-get-from-this-lecture",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "",
+    "text": "By the end of this page you’ll be able to:\n\nState what a linear map is, and write down the matrix of a linear map once two bases are fixed.\nTransform a matrix representation under a change of basis, and recognise diagonalisation as a special case.\nIdentify the four fundamental subspaces of a matrix and compute them in Julia.\nApply the rank–nullity theorem to constrain the dimensions of those subspaces.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -593,7 +677,7 @@
     "href": "lectures/03-linear-maps.html#the-two-viewpoints",
     "title": "3 · Linear maps and matrix representations",
     "section": "The two viewpoints",
-    "text": "The two viewpoints\nLinear algebra has two faces: the abstract view (linear maps between vector spaces) and the concrete view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.\n\nGiven a basis \\{e_1, \\ldots, e_n\\} for V and \\{f_1, \\ldots, f_m\\} for W, a linear map T : V \\to W is represented by an m \\times n matrix [T] whose j-th column is the coordinates of T e_j in the \\{f_i\\} basis.\nChange of basis on V multiplies [T] on the right by an invertible n \\times n matrix. Change of basis on W multiplies on the left by invertible m \\times m.",
+    "text": "The two viewpoints\nLinear algebra has two faces: the abstract view — linear maps between vector spaces — and the concrete view — matrices of numbers, once you pick a basis. Working linear algebra moves between them constantly.\nA linear map T : V \\to W between real vector spaces satisfies \nT(\\alpha u + \\beta v) = \\alpha T(u) + \\beta T(v) \\quad \\text{for all } u, v \\in V, \\alpha, \\beta \\in \\mathbb{R}.\n Everything that follows — matrices, rank, kernel, image — is a shadow cast by this definition once you choose coordinates.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -601,11 +685,11 @@
     ]
   },
   {
-    "objectID": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
-    "href": "lectures/03-linear-maps.html#rank-image-kernel-quick-definitions",
+    "objectID": "lectures/03-linear-maps.html#matrix-of-a-linear-map",
+    "href": "lectures/03-linear-maps.html#matrix-of-a-linear-map",
     "title": "3 · Linear maps and matrix representations",
-    "section": "Rank, image, kernel (quick definitions)",
-    "text": "Rank, image, kernel (quick definitions)\n\n\\operatorname{Im}(T) = \\{T v : v \\in V\\} \\subseteq W is a subspace.\n\\ker(T) = \\{v \\in V : T v = 0\\} \\subseteq V is a subspace.\nRank–Nullity: \\dim V = \\dim \\ker(T) + \\dim \\operatorname{Im}(T).\n\nIn Julia:\nA = [1 2 3; 2 4 6; 1 1 1]\nrank(A)              # numerical rank — not the same as symbolic rank\nnullspace(A)         # basis for ker(A) — numerical, via SVD",
+    "section": "Matrix of a linear map",
+    "text": "Matrix of a linear map\nFix a basis \\mathcal{B} = \\{e_1, \\ldots, e_n\\} for V and a basis \\mathcal{C} = \\{f_1, \\ldots, f_m\\} for W. Each T(e_j) \\in W expands uniquely as \nT(e_j) = \\sum_{i=1}^{m} a_{ij} f_i, \\qquad j = 1, \\ldots, n.\n Collecting the coefficients, the m \\times n matrix \n[T]_{\\mathcal{C} \\leftarrow \\mathcal{B}} = \\begin{bmatrix} a_{11} & \\cdots & a_{1n} \\\\ \\vdots & & \\vdots \\\\ a_{m1} & \\cdots & a_{mn} \\end{bmatrix}\n represents T with respect to the two bases. The j-th column is the coordinate vector of T(e_j) in \\mathcal{C}. That’s the memorable rule: columns of the matrix = images of the basis vectors.\nusing LinearAlgebra\n\n# Example: rotation of ℝ² by 90° counter-clockwise, in the standard basis\n#   e1 = (1, 0) ↦ (0, 1) = 0·e1 + 1·e2\n#   e2 = (0, 1) ↦ (-1, 0) = -1·e1 + 0·e2\nR90 = [0 -1; 1 0]          # columns are the images of e1, e2\nR90 * [1.0, 0.0]            # [0, 1] — rotated e1\nR90 * [0.0, 1.0]            # [-1, 0] — rotated e2",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -613,11 +697,71 @@
     ]
   },
   {
-    "objectID": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
-    "href": "lectures/03-linear-maps.html#change-of-basis-worked-example-to-follow",
+    "objectID": "lectures/03-linear-maps.html#change-of-basis",
+    "href": "lectures/03-linear-maps.html#change-of-basis",
     "title": "3 · Linear maps and matrix representations",
-    "section": "Change of basis — worked example (to follow)",
-    "text": "Change of basis — worked example (to follow)\nA concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map’s matrix is diagonal.",
+    "section": "Change of basis",
+    "text": "Change of basis\nSwitch the basis of V from \\mathcal{B} to \\mathcal{B}' = \\{e_1', \\ldots, e_n'\\}. Let P be the matrix whose j-th column is e_j' expressed in \\mathcal{B} (so P is the change-of-basis matrix from \\mathcal{B}' to \\mathcal{B}). Then \n[T]_{\\mathcal{C} \\leftarrow \\mathcal{B}'} = [T]_{\\mathcal{C} \\leftarrow \\mathcal{B}} \\cdot P.\n If you also change the basis of W from \\mathcal{C} to \\mathcal{C}' with change-of-basis matrix Q (columns of \\mathcal{C}' in \\mathcal{C}), then \n[T]_{\\mathcal{C}' \\leftarrow \\mathcal{B}'} = Q^{-1} [T]_{\\mathcal{C} \\leftarrow \\mathcal{B}} P.\n In the special case V = W, \\mathcal{B} = \\mathcal{C}, \\mathcal{B}' = \\mathcal{C}', both P and Q coincide, and the formula collapses to \n[T]_{\\mathcal{B}'} = P^{-1} [T]_{\\mathcal{B}} P.\n This is similarity transformation. Two matrices are similar iff they represent the same linear map in different bases.\nDiagonalisation is a special case. A matrix A is diagonalisable over \\mathbb{R} iff there is a basis of eigenvectors; then P^{-1} A P = D with D diagonal. The abstract fact (same map, different coordinates) and the concrete fact (eigendecomposition exists) are the same statement.\n# A simple diagonalisable example: A has eigenvalues 1 and 3\nA = [2 1; 1 2]\nE = eigen(A)\nD = Diagonal(E.values)      # 2×2 diagonal\nP = E.vectors               # columns are eigenvectors\nP \\ A * P                   # equals D up to floating-point noise",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#the-four-fundamental-subspaces",
+    "href": "lectures/03-linear-maps.html#the-four-fundamental-subspaces",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "The four fundamental subspaces",
+    "text": "The four fundamental subspaces\nFor A \\in \\mathbb{R}^{m \\times n} with rank r, there are four linked subspaces (Strang’s framework in Linear Algebra and Its Applications):\n\n\n\n\n\n\n\n\n\nSubspace\nLives in\nDimension\nJulia\n\n\n\n\n\\operatorname{Col}(A) = \\operatorname{Im}(A) = \\{Ax : x \\in \\mathbb{R}^n\\}\n\\mathbb{R}^m\nr\ncolumns corresponding to pivots of A\n\n\n\\operatorname{Row}(A) = \\operatorname{Col}(A^\\top)\n\\mathbb{R}^n\nr\ntranspose(A)-based\n\n\n\\operatorname{Null}(A) = \\ker(A) = \\{x : Ax = 0\\}\n\\mathbb{R}^n\nn - r\nnullspace(A)\n\n\n\\operatorname{Left-Null}(A) = \\ker(A^\\top)\n\\mathbb{R}^m\nm - r\nnullspace(transpose(A))\n\n\n\nOrthogonality relations: \n\\operatorname{Row}(A) \\perp \\operatorname{Null}(A) \\text{ in } \\mathbb{R}^n, \\qquad \\operatorname{Col}(A) \\perp \\operatorname{Left-Null}(A) \\text{ in } \\mathbb{R}^m.\n Each pair sums to the full space. Strang’s “big picture” diagram makes this concrete: every vector in \\mathbb{R}^n splits uniquely into a row-space component and a null-space component; A maps the first to \\operatorname{Col}(A) and the second to 0.\nA = [1 2 3; 2 4 6; 1 1 1]          # rank 2 (first two rows: second is 2× first)\nr = rank(A)                         # 2\nnullity = size(A, 2) - r            # 1 — one direction gets killed\nN = nullspace(A)                    # basis for ker(A), shape (3, 1)\nA * N                                # ≈ zero vector, up to floating-point noise",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#ranknullity-theorem",
+    "href": "lectures/03-linear-maps.html#ranknullity-theorem",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Rank–nullity theorem",
+    "text": "Rank–nullity theorem\nFor a linear map T : V \\to W with \\dim V = n finite: \n\\boxed{\\dim \\ker(T) + \\dim \\operatorname{Im}(T) = n.}\n\nProof sketch. Pick a basis \\{v_1, \\ldots, v_k\\} for \\ker(T) and extend to a basis \\{v_1, \\ldots, v_k, u_1, \\ldots, u_{n-k}\\} of V. One shows \\{T(u_1), \\ldots, T(u_{n-k})\\} is a basis for \\operatorname{Im}(T): spanning by linearity, linear independence because any linear combination summing to zero pulls back through T^{-1} into \\ker(T) and then into the trivial relation by independence of the \\{v_i\\}. \\square\nOperational consequence. For A \\in \\mathbb{R}^{m \\times n}: \\text{rank}(A) + \\text{nullity}(A) = n. If you know the rank, you know the nullity — and vice versa. In Julia, rank(A) gives r via a numerical SVD-based threshold; nullspace(A) gives n - r basis vectors.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#numerical-rank-is-not-symbolic-rank",
+    "href": "lectures/03-linear-maps.html#numerical-rank-is-not-symbolic-rank",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Numerical rank is not symbolic rank",
+    "text": "Numerical rank is not symbolic rank\nA key wrinkle for computational linear algebra: rank(A) is based on counting singular values above a tolerance. A matrix that is symbolically rank-deficient can numerically look full-rank, or vice versa, depending on floating-point perturbations.\n# Symbolic rank 1, numerical rank 1 — fine\nA = [1.0 2.0 3.0; 2.0 4.0 6.0]\nrank(A)                             # 1\n\n# Nearly rank-deficient — numerical rank depends on tolerance\nB = [1.0 1.0; 1.0 1.0 + 1e-15]\nrank(B)                             # 1 (within default atol)\nrank(B; atol=1e-20)                 # 2 (tighter threshold sees the perturbation)\nSee Trefethen & Bau, Numerical Linear Algebra (SIAM, 1997), for the full story on conditioning and the sensitivity of rank to perturbations.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#why-the-abstract-viewpoint-matters-even-in-julia",
+    "href": "lectures/03-linear-maps.html#why-the-abstract-viewpoint-matters-even-in-julia",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "Why the abstract viewpoint matters, even in Julia",
+    "text": "Why the abstract viewpoint matters, even in Julia\nThree places where thinking “linear map, not matrix” sharpens the code:\n\nDispatch on structure, not storage. Symmetric(A) doesn’t copy data — it tags the same memory as representing a symmetric operator. The map didn’t change; its representation did.\nLinear operators that aren’t matrices. Discrete Fourier transforms, convolutions, projections onto subspaces — all linear maps you’d never store as a dense matrix. In Julia, LinearMaps.jl wraps them as implicit linear operators that *, \\, and Krylov solvers consume without materialising the matrix.\nChange of basis before decomposition. Wavelet, polynomial, or Chebyshev bases change which basis a problem is “almost diagonal” in. Pick the right basis and the decomposition becomes trivial.",
+    "crumbs": [
+      "Overview",
+      "Lectures",
+      "3 · Linear maps and matrix representations"
+    ]
+  },
+  {
+    "objectID": "lectures/03-linear-maps.html#references",
+    "href": "lectures/03-linear-maps.html#references",
+    "title": "3 · Linear maps and matrix representations",
+    "section": "References",
+    "text": "References\n\nStrang, Gilbert. Linear Algebra and Its Applications (4th or 5th ed.). The four-subspaces picture is Chapter 3.\nTrefethen, Lloyd N. & David Bau III. Numerical Linear Algebra. SIAM, 1997. Lectures 1–5 cover the matrix-as-linear-map viewpoint in the numerical-analysis register.\nBoyd, Stephen & Lieven Vandenberghe. Introduction to Applied Linear Algebra. Cambridge University Press. Free PDF + Julia companion: https://web.stanford.edu/~boyd/vmls/.",
     "crumbs": [
       "Overview",
       "Lectures",
@@ -629,7 +773,7 @@
     "href": "lectures/03-linear-maps.html#next",
     "title": "3 · Linear maps and matrix representations",
     "section": "Next",
-    "text": "Next\n→ Lecture 4 · Four canonical decompositions",
+    "text": "Next\n→ Lecture 4 · Four canonical decompositions — LU, QR, Cholesky, SVD, with the cost and stability trade-offs that tell you when each one is the right tool.",
     "crumbs": [
       "Overview",
       "Lectures",

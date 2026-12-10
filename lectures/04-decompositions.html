@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="The four workhorse matrix factorisations of applied linear algebra, with their cost, numerical stability, and dispatch in Julia’s LinearAlgebra standard library.">
 
 <title>4 · Four canonical decompositions – Applied Linear Algebra with Julia — AIRINA Labs</title>
 <style>
@@ -535,11 +536,14 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#lu-the-general-purpose-solver" id="toc-lu-the-general-purpose-solver" class="nav-link active" data-scroll-target="#lu-the-general-purpose-solver">LU: the general-purpose solver</a></li>
-  <li><a href="#qr-least-squares-orthogonal-change-of-basis" id="toc-qr-least-squares-orthogonal-change-of-basis" class="nav-link" data-scroll-target="#qr-least-squares-orthogonal-change-of-basis">QR: least squares, orthogonal change of basis</a></li>
-  <li><a href="#cholesky-symmetric-positive-definite-systems" id="toc-cholesky-symmetric-positive-definite-systems" class="nav-link" data-scroll-target="#cholesky-symmetric-positive-definite-systems">Cholesky: symmetric positive-definite systems</a></li>
-  <li><a href="#svd-the-universal-screwdriver" id="toc-svd-the-universal-screwdriver" class="nav-link" data-scroll-target="#svd-the-universal-screwdriver">SVD: the universal screwdriver</a></li>
-  <li><a href="#quick-selection-rule" id="toc-quick-selection-rule" class="nav-link" data-scroll-target="#quick-selection-rule">Quick selection rule</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#lu-the-general-purpose-solver" id="toc-lu-the-general-purpose-solver" class="nav-link" data-scroll-target="#lu-the-general-purpose-solver">LU — the general-purpose solver</a></li>
+  <li><a href="#qr-least-squares-and-orthogonal-change-of-basis" id="toc-qr-least-squares-and-orthogonal-change-of-basis" class="nav-link" data-scroll-target="#qr-least-squares-and-orthogonal-change-of-basis">QR — least squares and orthogonal change of basis</a></li>
+  <li><a href="#cholesky-symmetric-positive-definite-systems" id="toc-cholesky-symmetric-positive-definite-systems" class="nav-link" data-scroll-target="#cholesky-symmetric-positive-definite-systems">Cholesky — symmetric positive-definite systems</a></li>
+  <li><a href="#svd-the-universal-screwdriver" id="toc-svd-the-universal-screwdriver" class="nav-link" data-scroll-target="#svd-the-universal-screwdriver">SVD — the universal screwdriver</a></li>
+  <li><a href="#side-by-side" id="toc-side-by-side" class="nav-link" data-scroll-target="#side-by-side">Side-by-side</a></li>
+  <li><a href="#a-note-on-julias-factorize-and" id="toc-a-note-on-julias-factorize-and" class="nav-link" data-scroll-target="#a-note-on-julias-factorize-and">A note on Julia’s <code>factorize</code> and <code>\</code></a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/edit/main/lectures/04-decompositions.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -551,9 +555,14 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/01-why-julia.html">Lectures</a></li><li class="breadcrumb-item"><a href="../lectures/04-decompositions.html">4 · Four canonical decompositions</a></li></ol></nav>
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">4 · Four canonical decompositions</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-<p class="subtitle lead">LU, QR, Cholesky, SVD — what they are and when to use which</p>
+<p class="subtitle lead">LU, QR, Cholesky, SVD — existence, cost, stability, when to use</p>
 </div>
 
+<div>
+  <div class="description">
+    The four workhorse matrix factorisations of applied linear algebra, with their cost, numerical stability, and dispatch in Julia’s LinearAlgebra standard library.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -568,79 +577,171 @@ window.Quarto = {
 </header>
 
 
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Status
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Draft outline — proofs + benchmarks to follow.</p>
-</div>
-</div>
-<section id="lu-the-general-purpose-solver" class="level2">
-<h2 class="anchored" data-anchor-id="lu-the-general-purpose-solver">LU: the general-purpose solver</h2>
-<p>For a square matrix <span class="math inline">A</span> (possibly needing partial pivoting), factor as <span class="math inline">PA = LU</span> with <span class="math inline">P</span> a permutation, <span class="math inline">L</span> unit lower triangular, <span class="math inline">U</span> upper triangular. Then <span class="math inline">A x = b</span> becomes two triangular solves.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">lu</span>(A)                    <span class="co"># returns an LU factorisation object</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># reuses the factorisation</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>When to prefer</strong>: general dense square systems, when <span class="math inline">A</span> has no particular structure.</p>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>State what each of LU, QR, Cholesky, SVD computes, and which problem it solves.</li>
+<li>Quote the operation count for each on a dense <span class="math inline">n \times n</span> or <span class="math inline">m \times n</span> matrix.</li>
+<li>Pick the right decomposition given the structure of the input matrix.</li>
+<li>Recognise when forming the normal equations <span class="math inline">A^\top A x = A^\top b</span> is a numerical mistake, and QR or SVD is the correct choice.</li>
+</ul>
 </section>
-<section id="qr-least-squares-orthogonal-change-of-basis" class="level2">
-<h2 class="anchored" data-anchor-id="qr-least-squares-orthogonal-change-of-basis">QR: least squares, orthogonal change of basis</h2>
-<p>Factor <span class="math inline">A = QR</span> with <span class="math inline">Q</span> orthogonal (columns orthonormal), <span class="math inline">R</span> upper triangular. Especially useful for rectangular <span class="math inline">A</span> — least-squares <span class="math inline">\min \|A x - b\|_2</span> becomes <span class="math inline">R x = Q^T b</span>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)                    <span class="co"># thin QR for rectangular A</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># solves least squares</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>When to prefer</strong>: least-squares, overdetermined systems, when <span class="math inline">A</span> is tall-and-thin.</p>
+<section id="lu-the-general-purpose-solver" class="level2">
+<h2 class="anchored" data-anchor-id="lu-the-general-purpose-solver">LU — the general-purpose solver</h2>
+<p><strong>What it is.</strong> For a square <span class="math inline">A \in \mathbb{R}^{n \times n}</span>, factor as <span class="math display">
+P A = L U,
+</span> with <span class="math inline">P</span> a permutation (from partial pivoting), <span class="math inline">L</span> unit lower triangular, <span class="math inline">U</span> upper triangular. Then <span class="math inline">Ax = b</span> reduces to two triangular solves: <span class="math inline">Lz = Pb</span>, then <span class="math inline">Ux = z</span>.</p>
+<p><strong>Cost.</strong> <span class="math inline">\frac{2}{3}n^3 + O(n^2)</span> for the factorisation, <span class="math inline">O(n^2)</span> for each subsequent back-substitution. If you need to solve <span class="math inline">Ax = b_k</span> for many right-hand sides <span class="math inline">b_k</span>, factor once and reuse.</p>
+<p><strong>Stability.</strong> Partial pivoting (row interchange to put the largest pivot on top at each step) makes LU <em>backward stable in practice</em> on almost every problem encountered, though the worst case grows exponentially (Wilkinson’s example). Full pivoting — permute rows and columns — is stable but rarely used because partial pivoting is good enough and faster. See Trefethen &amp; Bau, <em>Numerical Linear Algebra</em>, Lectures 20–22, for the full stability analysis.</p>
+<p><strong>Julia.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>, <span class="fl">1000</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">lu</span>(A)                    <span class="co"># LU with partial pivoting; returns an LU{Float64, Matrix{Float64}}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># fast — reuses the factorisation</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>F.L, F.U, F.P                <span class="co"># access the factors; F.P is a permutation matrix</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>When to use.</strong> General dense square systems with no particular structure. If <span class="math inline">A</span> is symmetric positive-definite, Cholesky is faster. If <span class="math inline">A</span> is rectangular or rank-deficient, use QR or SVD.</p>
+</section>
+<section id="qr-least-squares-and-orthogonal-change-of-basis" class="level2">
+<h2 class="anchored" data-anchor-id="qr-least-squares-and-orthogonal-change-of-basis">QR — least squares and orthogonal change of basis</h2>
+<p><strong>What it is.</strong> For <span class="math inline">A \in \mathbb{R}^{m \times n}</span> with <span class="math inline">m \ge n</span>, factor as <span class="math display">
+A = Q R,
+</span> with <span class="math inline">Q \in \mathbb{R}^{m \times n}</span> having orthonormal columns (<span class="math inline">Q^\top Q = I_n</span>) and <span class="math inline">R \in \mathbb{R}^{n \times n}</span> upper triangular. This is the <em>thin</em> (or “economy”) QR. The <em>full</em> QR extends <span class="math inline">Q</span> to an <span class="math inline">m \times m</span> orthogonal matrix.</p>
+<p><strong>Algorithms.</strong> Two main routes: - <strong>Householder reflections</strong> (<code>qr(A)</code> default): numerically stable, <span class="math inline">2mn^2 - \frac{2}{3}n^3</span> flops. - <strong>Modified Gram–Schmidt</strong>: cheaper per step but loses orthogonality on ill-conditioned <span class="math inline">A</span>; not used in production LAPACK.</p>
+<p><strong>Why QR for least squares.</strong> The least-squares problem <span class="math inline">\min_x \|Ax - b\|^2</span> with <span class="math inline">A</span> tall-and-thin (<span class="math inline">m &gt; n</span>, full column rank) reduces to <span class="math inline">R x = Q^\top b</span> — a single back-substitution. The <em>normal equations</em> <span class="math inline">A^\top A x = A^\top b</span> give the same answer in principle but form <span class="math inline">A^\top A</span>, which has condition number <span class="math inline">\kappa(A^\top A) = \kappa(A)^2</span>. For <span class="math inline">\kappa(A) = 10^8</span> (borderline ill-conditioned) and double precision, normal equations lose 16 digits; QR loses 8. See Trefethen &amp; Bau Lecture 19 or the exercise in Lecture 5 of this course for the derivation.</p>
+<p><strong>Julia.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> <span class="fl">500</span>, <span class="fl">50</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(m, n)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(m)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)                    <span class="co"># thin QR by default for tall-and-thin A</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>x_ls <span class="op">=</span> F <span class="op">\</span> b                 <span class="co"># least-squares solution</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Equivalent: A \ b also dispatches to QR here</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Explicit Q and R</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> <span class="fu">Matrix</span>(F.Q)              <span class="co"># m×n with orthonormal columns</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> F.R                      <span class="co"># n×n upper triangular</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>When to use.</strong> Least-squares with full-rank <span class="math inline">A</span>. Over-determined systems. Any time <span class="math inline">A</span> is rectangular and you don’t need the pseudoinverse.</p>
 </section>
 <section id="cholesky-symmetric-positive-definite-systems" class="level2">
-<h2 class="anchored" data-anchor-id="cholesky-symmetric-positive-definite-systems">Cholesky: symmetric positive-definite systems</h2>
-<p>For <span class="math inline">A</span> symmetric positive-definite, <span class="math inline">A = L L^T</span> with <span class="math inline">L</span> lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">cholesky</span>(<span class="fu">Symmetric</span>(A))   <span class="co"># mark A as symmetric so Julia picks Cholesky</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>When to prefer</strong>: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.</p>
+<h2 class="anchored" data-anchor-id="cholesky-symmetric-positive-definite-systems">Cholesky — symmetric positive-definite systems</h2>
+<p><strong>What it is.</strong> For <span class="math inline">A \in \mathbb{R}^{n \times n}</span> symmetric and positive-definite (all eigenvalues <span class="math inline">&gt; 0</span>), there is a unique lower-triangular <span class="math inline">L</span> with positive diagonal such that <span class="math display">
+A = L L^\top.
+</span> Half the work of LU: a single triangular factor instead of two, and no pivoting needed.</p>
+<p><strong>Cost.</strong> <span class="math inline">\frac{1}{3}n^3 + O(n^2)</span> for the factorisation — half of LU. Triangular solves after factorisation: <span class="math inline">O(n^2)</span> each.</p>
+<p><strong>Stability.</strong> Cholesky is <em>unconditionally backward stable</em> when it applies. If the algorithm fails (encounters a negative pivot), that is itself a certificate that <span class="math inline">A</span> is not positive-definite.</p>
+<p><strong>Julia.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Build a symmetric positive-definite matrix</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">100</span>, <span class="fl">100</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> A<span class="op">'</span> <span class="op">*</span> A <span class="op">+</span> <span class="fl">100</span>I            <span class="co"># (A'A) is at least PSD; + 100I makes it SPD</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">cholesky</span>(<span class="fu">Symmetric</span>(A))   <span class="co"># tag A as symmetric so dispatch finds Cholesky</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># triangular solve</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>F.L                          <span class="co"># the lower-triangular factor</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>F.U                          <span class="co"># equivalently the upper-triangular (= L')</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>When to use.</strong> Covariance matrices, Gram matrices <span class="math inline">A^\top A</span>, PDE stiffness matrices, and any symmetric positive-definite system. If you suspect PD but aren’t sure, wrap in <code>cholesky(Symmetric(A); check=false)</code> and inspect the result.</p>
 </section>
 <section id="svd-the-universal-screwdriver" class="level2">
-<h2 class="anchored" data-anchor-id="svd-the-universal-screwdriver">SVD: the universal screwdriver</h2>
-<p><span class="math inline">A = U \Sigma V^T</span> with <span class="math inline">U, V</span> orthogonal and <span class="math inline">\Sigma</span> diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(A)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F.V <span class="op">*</span> (F.S <span class="op">.\</span> (F.U<span class="op">'</span> <span class="op">*</span> b))   <span class="co"># Moore–Penrose pseudoinverse × b, or just use pinv(A) * b</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>When to prefer</strong>: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.</p>
+<h2 class="anchored" data-anchor-id="svd-the-universal-screwdriver">SVD — the universal screwdriver</h2>
+<p><strong>What it is.</strong> For any <span class="math inline">A \in \mathbb{R}^{m \times n}</span>, the singular value decomposition <span class="math display">
+A = U \Sigma V^\top
+</span> with <span class="math inline">U \in \mathbb{R}^{m \times m}</span> orthogonal, <span class="math inline">V \in \mathbb{R}^{n \times n}</span> orthogonal, and <span class="math inline">\Sigma</span> a non-negative “diagonal” matrix of singular values <span class="math inline">\sigma_1 \ge \sigma_2 \ge \cdots \ge 0</span>. Existence is unconditional — the SVD exists for every matrix, including rank-deficient, rectangular, and complex-valued ones.</p>
+<p><strong>Cost.</strong> <span class="math inline">O(mn \cdot \min(m, n))</span> — roughly <span class="math inline">4mn^2 + 8n^3</span> for the “thin” SVD with <span class="math inline">m \ge n</span>. Three to five times more expensive than QR.</p>
+<p><strong>Eckart–Young theorem.</strong> Truncating to the top <span class="math inline">k</span> singular triplets, <span class="math inline">A_k = \sum_{i=1}^k \sigma_i u_i v_i^\top</span>, gives the <em>optimal</em> rank-<span class="math inline">k</span> approximation in both the spectral and Frobenius norm. This is the mathematical basis of PCA, image compression, latent-semantic indexing, and every “take the top few components” reduction you’ll meet.</p>
+<p><strong>Julia.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">200</span>, <span class="fl">50</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(A)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>F.U                           <span class="co"># m × min(m,n), orthogonal</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>F.S                           <span class="co"># vector of singular values (not a matrix)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>F.V                           <span class="co"># n × min(m,n), orthogonal</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>F.Vt                          <span class="co"># F.V' — the right-singular vectors as rows</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Rank-k truncation (k = 5 here) — optimal low-rank approximation</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="fl">5</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>A_rank_k <span class="op">=</span> F.U[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k] <span class="op">*</span> <span class="fu">Diagonal</span>(F.S[<span class="fl">1</span><span class="op">:</span>k]) <span class="op">*</span> F.Vt[<span class="fl">1</span><span class="op">:</span>k, <span class="op">:</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Pseudoinverse.</strong> The Moore–Penrose pseudoinverse <span class="math inline">A^+ = V \Sigma^+ U^\top</span> (where <span class="math inline">\Sigma^+</span> inverts the nonzero singular values and transposes) is one call: <code>pinv(A)</code>. It solves rank-deficient least-squares by returning the minimum-norm solution.</p>
+<p><strong>When to use.</strong> Rank-deficient or near-rank-deficient problems. PCA and dimensionality reduction. When you need the condition number <span class="math inline">\kappa(A) = \sigma_{\max} / \sigma_{\min}</span>. When you don’t know the rank in advance and need to inspect singular values to decide.</p>
 </section>
-<section id="quick-selection-rule" class="level2">
-<h2 class="anchored" data-anchor-id="quick-selection-rule">Quick selection rule</h2>
+<section id="side-by-side" class="level2">
+<h2 class="anchored" data-anchor-id="side-by-side">Side-by-side</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>If <span class="math inline">A</span> is…</th>
-<th>Use</th>
+<th>Decomposition</th>
+<th>Shape of <span class="math inline">A</span></th>
+<th>Cost</th>
+<th>Backward stable?</th>
+<th>When to pick</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Square, general</td>
-<td>LU</td>
+<td><strong>LU</strong> with partial pivoting</td>
+<td><span class="math inline">n \times n</span>, general</td>
+<td><span class="math inline">\tfrac{2}{3}n^3</span></td>
+<td>yes (in practice)</td>
+<td>general dense square systems</td>
 </tr>
 <tr class="even">
-<td>Tall-and-thin, full rank</td>
-<td>QR</td>
+<td><strong>QR</strong> (Householder)</td>
+<td><span class="math inline">m \times n</span>, <span class="math inline">m \ge n</span></td>
+<td><span class="math inline">2mn^2 - \tfrac{2}{3}n^3</span></td>
+<td>yes</td>
+<td>least squares, overdetermined</td>
 </tr>
 <tr class="odd">
-<td>Symmetric positive-definite</td>
-<td>Cholesky</td>
+<td><strong>Cholesky</strong></td>
+<td><span class="math inline">n \times n</span>, symmetric PD</td>
+<td><span class="math inline">\tfrac{1}{3}n^3</span></td>
+<td>yes (unconditionally)</td>
+<td>SPD systems — half the work of LU</td>
 </tr>
 <tr class="even">
-<td>Rank-deficient or need low-rank approx</td>
-<td>SVD</td>
+<td><strong>SVD</strong></td>
+<td>any <span class="math inline">m \times n</span></td>
+<td><span class="math inline">O(mn \cdot \min(m, n))</span></td>
+<td>yes</td>
+<td>rank-deficient, PCA, low-rank</td>
 </tr>
 </tbody>
 </table>
 </section>
+<section id="a-note-on-julias-factorize-and" class="level2">
+<h2 class="anchored" data-anchor-id="a-note-on-julias-factorize-and">A note on Julia’s <code>factorize</code> and <code>\</code></h2>
+<p>If you don’t want to think about which factorisation to pick, <code>factorize(A)</code> inspects <span class="math inline">A</span>’s structure and returns the appropriate factorisation. The backslash operator <code>A \ b</code> uses this under the hood:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">factorize</span>(A)              <span class="co"># dispatches on type and content: LU / QR / Cholesky / SVD</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>F <span class="op">\</span> b                          <span class="co"># solve using the stored factors</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">\</span> b                          <span class="co"># equivalent in one line</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For performance-critical loops where you solve <span class="math inline">Ax = b_k</span> for many right-hand sides, hoist the factorisation out:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">factorize</span>(A)              <span class="co"># factorise once — expensive</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> [F <span class="op">\</span> b for b <span class="kw">in</span> bs]      <span class="co"># reuse the factors — cheap per solve</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This separation (factorise expensively, solve cheaply) is the main reason to think about <em>which</em> factorisation at all — otherwise <code>A \ b</code> just works.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Trefethen, Lloyd N. &amp; David Bau III.</strong> <em>Numerical Linear Algebra</em>. SIAM, 1997. The reference. Each decomposition gets several lectures covering existence, algorithms, cost, and stability.</li>
+<li><strong>Golub, Gene H. &amp; Charles F. Van Loan.</strong> <em>Matrix Computations</em> (4th ed.). Johns Hopkins University Press, 2013. The encyclopedia; reach for it when a specialised decomposition isn’t working.</li>
+<li><strong>Boyd, Stephen &amp; Lieven Vandenberghe.</strong> <em>Introduction to Applied Linear Algebra</em>. Cambridge University Press. Free PDF with Julia companion: <a href="https://web.stanford.edu/~boyd/vmls/" class="uri">https://web.stanford.edu/~boyd/vmls/</a>. Chapters 10–14 cover least-squares and QR with worked examples in Julia.</li>
+<li><strong>Julia LinearAlgebra standard-library manual.</strong> <a href="https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/" class="uri">https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/</a>. The authoritative API reference.</li>
+</ul>
+</section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p>→ <a href="../lectures/05-applications.html">Lecture 5 · Applications</a></p>
+<p>→ <a href="../lectures/05-applications.html">Lecture 5 · Applications</a> — least-squares regression, PCA, graph Laplacians, and Markov chains worked end-to-end in Julia.</p>
 
 
 <!-- -->
@@ -1235,72 +1336,179 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "4 · Four canonical decompositions"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "LU, QR, Cholesky, SVD — what they are and when to use which"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">### Status</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Draft outline — proofs + benchmarks to follow.</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## LU: the general-purpose solver</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>For a square matrix $A$ (possibly needing partial pivoting), factor as $PA = LU$ with $P$ a permutation, $L$ unit lower triangular, $U$ upper triangular. Then $A x = b$ becomes two triangular solves.</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">lu</span>(A)                    <span class="co"># returns an LU factorisation object</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># reuses the factorisation</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>**When to prefer**: general dense square systems, when $A$ has no particular structure.</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## QR: least squares, orthogonal change of basis</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>Factor $A = QR$ with $Q$ orthogonal (columns orthonormal), $R$ upper triangular. Especially useful for rectangular $A$ — least-squares $\min <span class="sc">\|</span>A x - b<span class="sc">\|</span>_2$ becomes $R x = Q^T b$.</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)                    <span class="co"># thin QR for rectangular A</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># solves least squares</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>**When to prefer**: least-squares, overdetermined systems, when $A$ is tall-and-thin.</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cholesky: symmetric positive-definite systems</span></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>For $A$ symmetric positive-definite, $A = L L^T$ with $L$ lower triangular. Half the work of LU, and more numerically stable for the problems where it applies.</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">cholesky</span>(<span class="fu">Symmetric</span>(A))   <span class="co"># mark A as symmetric so Julia picks Cholesky</span></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>**When to prefer**: Gram matrices (least-squares normal equations), covariance matrices, PDE stiffness matrices.</span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="fu">## SVD: the universal screwdriver</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>$A = U \Sigma V^T$ with $U, V$ orthogonal and $\Sigma$ diagonal (nonneg singular values). Works on rectangular, rank-deficient, you name it. Downside: ~3× more expensive than QR for least squares.</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(A)</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F.V <span class="op">*</span> (F.S <span class="op">.\</span> (F.U<span class="op">'</span> <span class="op">*</span> b))   <span class="co"># Moore–Penrose pseudoinverse × b, or just use pinv(A) * b</span></span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>**When to prefer**: rank-deficient or near-rank-deficient problems, PCA, image compression, low-rank approximation.</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## Quick selection rule</span></span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> If $A$ is… <span class="pp">|</span> Use <span class="pp">|</span></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Square, general <span class="pp">|</span> LU <span class="pp">|</span></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Tall-and-thin, full rank <span class="pp">|</span> QR <span class="pp">|</span></span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Symmetric positive-definite <span class="pp">|</span> Cholesky <span class="pp">|</span></span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Rank-deficient or need low-rank approx <span class="pp">|</span> SVD <span class="pp">|</span></span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 5 · Applications</span><span class="co">](05-applications.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "4 · Four canonical decompositions"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "LU, QR, Cholesky, SVD — existence, cost, stability, when to use"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "The four workhorse matrix factorisations of applied linear algebra, with their cost, numerical stability, and dispatch in Julia's LinearAlgebra standard library."</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State what each of LU, QR, Cholesky, SVD computes, and which problem it solves.</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Quote the operation count for each on a dense $n \times n$ or $m \times n$ matrix.</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Pick the right decomposition given the structure of the input matrix.</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Recognise when forming the normal equations $A^\top A x = A^\top b$ is a numerical mistake, and QR or SVD is the correct choice.</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## LU — the general-purpose solver</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>**What it is.** For a square $A \in \mathbb{R}^{n \times n}$, factor as</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>P A = L U,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>with $P$ a permutation (from partial pivoting), $L$ unit lower triangular, $U$ upper triangular. Then $Ax = b$ reduces to two triangular solves: $Lz = Pb$, then $Ux = z$.</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>**Cost.** $\frac{2}{3}n^3 + O(n^2)$ for the factorisation, $O(n^2)$ for each subsequent back-substitution. If you need to solve $Ax = b_k$ for many right-hand sides $b_k$, factor once and reuse.</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>**Stability.** Partial pivoting (row interchange to put the largest pivot on top at each step) makes LU *backward stable in practice* on almost every problem encountered, though the worst case grows exponentially (Wilkinson's example). Full pivoting — permute rows and columns — is stable but rarely used because partial pivoting is good enough and faster. See Trefethen &amp; Bau, *Numerical Linear Algebra*, Lectures 20–22, for the full stability analysis.</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>**Julia.**</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>, <span class="fl">1000</span>)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">1000</span>)</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">lu</span>(A)                    <span class="co"># LU with partial pivoting; returns an LU{Float64, Matrix{Float64}}</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># fast — reuses the factorisation</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>F.L, F.U, F.P                <span class="co"># access the factors; F.P is a permutation matrix</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>**When to use.** General dense square systems with no particular structure. If $A$ is symmetric positive-definite, Cholesky is faster. If $A$ is rectangular or rank-deficient, use QR or SVD.</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## QR — least squares and orthogonal change of basis</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>**What it is.** For $A \in \mathbb{R}^{m \times n}$ with $m \ge n$, factor as</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>A = Q R,</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>with $Q \in \mathbb{R}^{m \times n}$ having orthonormal columns ($Q^\top Q = I_n$) and $R \in \mathbb{R}^{n \times n}$ upper triangular. This is the *thin* (or "economy") QR. The *full* QR extends $Q$ to an $m \times m$ orthogonal matrix.</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>**Algorithms.** Two main routes:</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Householder reflections** (<span class="in">`qr(A)`</span> default): numerically stable, $2mn^2 - \frac{2}{3}n^3$ flops.</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Modified Gram–Schmidt**: cheaper per step but loses orthogonality on ill-conditioned $A$; not used in production LAPACK.</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>**Why QR for least squares.** The least-squares problem $\min_x <span class="sc">\|</span>Ax - b<span class="sc">\|</span>^2$ with $A$ tall-and-thin ($m &gt; n$, full column rank) reduces to $R x = Q^\top b$ — a single back-substitution. The *normal equations* $A^\top A x = A^\top b$ give the same answer in principle but form $A^\top A$, which has condition number $\kappa(A^\top A) = \kappa(A)^2$. For $\kappa(A) = 10^8$ (borderline ill-conditioned) and double precision, normal equations lose 16 digits; QR loses 8. See Trefethen &amp; Bau Lecture 19 or the exercise in Lecture 5 of this course for the derivation.</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>**Julia.**</span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>m, n <span class="op">=</span> <span class="fl">500</span>, <span class="fl">50</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(m, n)</span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="fu">randn</span>(m)</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">qr</span>(A)                    <span class="co"># thin QR by default for tall-and-thin A</span></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>x_ls <span class="op">=</span> F <span class="op">\</span> b                 <span class="co"># least-squares solution</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a><span class="co"># Equivalent: A \ b also dispatches to QR here</span></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="co"># Explicit Q and R</span></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>Q <span class="op">=</span> <span class="fu">Matrix</span>(F.Q)              <span class="co"># m×n with orthonormal columns</span></span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>R <span class="op">=</span> F.R                      <span class="co"># n×n upper triangular</span></span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>**When to use.** Least-squares with full-rank $A$. Over-determined systems. Any time $A$ is rectangular and you don't need the pseudoinverse.</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cholesky — symmetric positive-definite systems</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>**What it is.** For $A \in \mathbb{R}^{n \times n}$ symmetric and positive-definite (all eigenvalues $&gt; 0$), there is a unique lower-triangular $L$ with positive diagonal such that</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>A = L L^\top.</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a>Half the work of LU: a single triangular factor instead of two, and no pivoting needed.</span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>**Cost.** $\frac{1}{3}n^3 + O(n^2)$ for the factorisation — half of LU. Triangular solves after factorisation: $O(n^2)$ each.</span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>**Stability.** Cholesky is *unconditionally backward stable* when it applies. If the algorithm fails (encounters a negative pivot), that is itself a certificate that $A$ is not positive-definite.</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>**Julia.**</span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a><span class="co"># Build a symmetric positive-definite matrix</span></span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">100</span>, <span class="fl">100</span>)</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> A<span class="op">'</span> <span class="op">*</span> A <span class="op">+</span> <span class="fl">100</span>I            <span class="co"># (A'A) is at least PSD; + 100I makes it SPD</span></span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">cholesky</span>(<span class="fu">Symmetric</span>(A))   <span class="co"># tag A as symmetric so dispatch finds Cholesky</span></span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> F <span class="op">\</span> b                    <span class="co"># triangular solve</span></span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a>F.L                          <span class="co"># the lower-triangular factor</span></span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>F.U                          <span class="co"># equivalently the upper-triangular (= L')</span></span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a>**When to use.** Covariance matrices, Gram matrices $A^\top A$, PDE stiffness matrices, and any symmetric positive-definite system. If you suspect PD but aren't sure, wrap in <span class="in">`cholesky(Symmetric(A); check=false)`</span> and inspect the result.</span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## SVD — the universal screwdriver</span></span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a>**What it is.** For any $A \in \mathbb{R}^{m \times n}$, the singular value decomposition</span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a>A = U \Sigma V^\top</span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a>with $U \in \mathbb{R}^{m \times m}$ orthogonal, $V \in \mathbb{R}^{n \times n}$ orthogonal, and $\Sigma$ a non-negative "diagonal" matrix of singular values $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$. Existence is unconditional — the SVD exists for every matrix, including rank-deficient, rectangular, and complex-valued ones.</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a>**Cost.** $O(mn \cdot \min(m, n))$ — roughly $4mn^2 + 8n^3$ for the "thin" SVD with $m \ge n$. Three to five times more expensive than QR.</span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a>**Eckart–Young theorem.** Truncating to the top $k$ singular triplets, $A_k = \sum_{i=1}^k \sigma_i u_i v_i^\top$, gives the *optimal* rank-$k$ approximation in both the spectral and Frobenius norm. This is the mathematical basis of PCA, image compression, latent-semantic indexing, and every "take the top few components" reduction you'll meet.</span>
+<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a>**Julia.**</span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="fu">randn</span>(<span class="fl">200</span>, <span class="fl">50</span>)</span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">svd</span>(A)</span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a>F.U                           <span class="co"># m × min(m,n), orthogonal</span></span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a>F.S                           <span class="co"># vector of singular values (not a matrix)</span></span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a>F.V                           <span class="co"># n × min(m,n), orthogonal</span></span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a>F.Vt                          <span class="co"># F.V' — the right-singular vectors as rows</span></span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a><span class="co"># Rank-k truncation (k = 5 here) — optimal low-rank approximation</span></span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="fl">5</span></span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a>A_rank_k <span class="op">=</span> F.U[<span class="op">:</span>, <span class="fl">1</span><span class="op">:</span>k] <span class="op">*</span> <span class="fu">Diagonal</span>(F.S[<span class="fl">1</span><span class="op">:</span>k]) <span class="op">*</span> F.Vt[<span class="fl">1</span><span class="op">:</span>k, <span class="op">:</span>]</span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a>**Pseudoinverse.** The Moore–Penrose pseudoinverse $A^+ = V \Sigma^+ U^\top$ (where $\Sigma^+$ inverts the nonzero singular values and transposes) is one call: <span class="in">`pinv(A)`</span>. It solves rank-deficient least-squares by returning the minimum-norm solution.</span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a>**When to use.** Rank-deficient or near-rank-deficient problems. PCA and dimensionality reduction. When you need the condition number $\kappa(A) = \sigma_{\max} / \sigma_{\min}$. When you don't know the rank in advance and need to inspect singular values to decide.</span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a><span class="fu">## Side-by-side</span></span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-137"><a href="#cb7-137" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Decomposition <span class="pp">|</span> Shape of $A$ <span class="pp">|</span> Cost <span class="pp">|</span> Backward stable? <span class="pp">|</span> When to pick <span class="pp">|</span></span>
+<span id="cb7-138"><a href="#cb7-138" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
+<span id="cb7-139"><a href="#cb7-139" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **LU** with partial pivoting <span class="pp">|</span> $n \times n$, general <span class="pp">|</span> $\tfrac{2}{3}n^3$ <span class="pp">|</span> yes (in practice) <span class="pp">|</span> general dense square systems <span class="pp">|</span></span>
+<span id="cb7-140"><a href="#cb7-140" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **QR** (Householder) <span class="pp">|</span> $m \times n$, $m \ge n$ <span class="pp">|</span> $2mn^2 - \tfrac{2}{3}n^3$ <span class="pp">|</span> yes <span class="pp">|</span> least squares, overdetermined <span class="pp">|</span></span>
+<span id="cb7-141"><a href="#cb7-141" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **Cholesky** <span class="pp">|</span> $n \times n$, symmetric PD <span class="pp">|</span> $\tfrac{1}{3}n^3$ <span class="pp">|</span> yes (unconditionally) <span class="pp">|</span> SPD systems — half the work of LU <span class="pp">|</span></span>
+<span id="cb7-142"><a href="#cb7-142" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **SVD** <span class="pp">|</span> any $m \times n$ <span class="pp">|</span> $O(mn \cdot \min(m, n))$ <span class="pp">|</span> yes <span class="pp">|</span> rank-deficient, PCA, low-rank <span class="pp">|</span></span>
+<span id="cb7-143"><a href="#cb7-143" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-144"><a href="#cb7-144" aria-hidden="true" tabindex="-1"></a><span class="fu">## A note on Julia's `factorize` and `\`</span></span>
+<span id="cb7-145"><a href="#cb7-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-146"><a href="#cb7-146" aria-hidden="true" tabindex="-1"></a>If you don't want to think about which factorisation to pick, <span class="in">`factorize(A)`</span> inspects $A$'s structure and returns the appropriate factorisation. The backslash operator <span class="in">`A \ b`</span> uses this under the hood:</span>
+<span id="cb7-147"><a href="#cb7-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-148"><a href="#cb7-148" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-149"><a href="#cb7-149" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">factorize</span>(A)              <span class="co"># dispatches on type and content: LU / QR / Cholesky / SVD</span></span>
+<span id="cb7-150"><a href="#cb7-150" aria-hidden="true" tabindex="-1"></a>F <span class="op">\</span> b                          <span class="co"># solve using the stored factors</span></span>
+<span id="cb7-151"><a href="#cb7-151" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-152"><a href="#cb7-152" aria-hidden="true" tabindex="-1"></a>A <span class="op">\</span> b                          <span class="co"># equivalent in one line</span></span>
+<span id="cb7-153"><a href="#cb7-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-154"><a href="#cb7-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-155"><a href="#cb7-155" aria-hidden="true" tabindex="-1"></a>For performance-critical loops where you solve $Ax = b_k$ for many right-hand sides, hoist the factorisation out:</span>
+<span id="cb7-156"><a href="#cb7-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-157"><a href="#cb7-157" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb7-158"><a href="#cb7-158" aria-hidden="true" tabindex="-1"></a>F <span class="op">=</span> <span class="fu">factorize</span>(A)              <span class="co"># factorise once — expensive</span></span>
+<span id="cb7-159"><a href="#cb7-159" aria-hidden="true" tabindex="-1"></a>xs <span class="op">=</span> [F <span class="op">\</span> b for b <span class="kw">in</span> bs]      <span class="co"># reuse the factors — cheap per solve</span></span>
+<span id="cb7-160"><a href="#cb7-160" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-161"><a href="#cb7-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-162"><a href="#cb7-162" aria-hidden="true" tabindex="-1"></a>This separation (factorise expensively, solve cheaply) is the main reason to think about *which* factorisation at all — otherwise <span class="in">`A \ b`</span> just works.</span>
+<span id="cb7-163"><a href="#cb7-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-164"><a href="#cb7-164" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb7-165"><a href="#cb7-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-166"><a href="#cb7-166" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Trefethen, Lloyd N. &amp; David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. The reference. Each decomposition gets several lectures covering existence, algorithms, cost, and stability.</span>
+<span id="cb7-167"><a href="#cb7-167" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Golub, Gene H. &amp; Charles F. Van Loan.** *Matrix Computations* (4th ed.). Johns Hopkins University Press, 2013. The encyclopedia; reach for it when a specialised decomposition isn't working.</span>
+<span id="cb7-168"><a href="#cb7-168" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Boyd, Stephen &amp; Lieven Vandenberghe.** *Introduction to Applied Linear Algebra*. Cambridge University Press. Free PDF with Julia companion: <span class="ot">&lt;https://web.stanford.edu/~boyd/vmls/&gt;</span>. Chapters 10–14 cover least-squares and QR with worked examples in Julia.</span>
+<span id="cb7-169"><a href="#cb7-169" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Julia LinearAlgebra standard-library manual.** <span class="ot">&lt;https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/&gt;</span>. The authoritative API reference.</span>
+<span id="cb7-170"><a href="#cb7-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-171"><a href="#cb7-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb7-172"><a href="#cb7-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-173"><a href="#cb7-173" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 5 · Applications</span><span class="co">](05-applications.qmd)</span> — least-squares regression, PCA, graph Laplacians, and Markov chains worked end-to-end in Julia.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">

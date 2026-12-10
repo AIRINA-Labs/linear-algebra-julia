@@ -6,6 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="description" content="Linear maps between vector spaces and their matrix representations; the four fundamental subspaces; rank-nullity; diagonalisation — with Julia.">
 
 <title>3 · Linear maps and matrix representations – Applied Linear Algebra with Julia — AIRINA Labs</title>
 <style>
@@ -535,9 +536,15 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-two-viewpoints" id="toc-the-two-viewpoints" class="nav-link active" data-scroll-target="#the-two-viewpoints">The two viewpoints</a></li>
-  <li><a href="#rank-image-kernel-quick-definitions" id="toc-rank-image-kernel-quick-definitions" class="nav-link" data-scroll-target="#rank-image-kernel-quick-definitions">Rank, image, kernel (quick definitions)</a></li>
-  <li><a href="#change-of-basis-worked-example-to-follow" id="toc-change-of-basis-worked-example-to-follow" class="nav-link" data-scroll-target="#change-of-basis-worked-example-to-follow">Change of basis — worked example (to follow)</a></li>
+  <li><a href="#what-youll-get-from-this-lecture" id="toc-what-youll-get-from-this-lecture" class="nav-link active" data-scroll-target="#what-youll-get-from-this-lecture">What you’ll get from this lecture</a></li>
+  <li><a href="#the-two-viewpoints" id="toc-the-two-viewpoints" class="nav-link" data-scroll-target="#the-two-viewpoints">The two viewpoints</a></li>
+  <li><a href="#matrix-of-a-linear-map" id="toc-matrix-of-a-linear-map" class="nav-link" data-scroll-target="#matrix-of-a-linear-map">Matrix of a linear map</a></li>
+  <li><a href="#change-of-basis" id="toc-change-of-basis" class="nav-link" data-scroll-target="#change-of-basis">Change of basis</a></li>
+  <li><a href="#the-four-fundamental-subspaces" id="toc-the-four-fundamental-subspaces" class="nav-link" data-scroll-target="#the-four-fundamental-subspaces">The four fundamental subspaces</a></li>
+  <li><a href="#ranknullity-theorem" id="toc-ranknullity-theorem" class="nav-link" data-scroll-target="#ranknullity-theorem">Rank–nullity theorem</a></li>
+  <li><a href="#numerical-rank-is-not-symbolic-rank" id="toc-numerical-rank-is-not-symbolic-rank" class="nav-link" data-scroll-target="#numerical-rank-is-not-symbolic-rank">Numerical rank is not symbolic rank</a></li>
+  <li><a href="#why-the-abstract-viewpoint-matters-even-in-julia" id="toc-why-the-abstract-viewpoint-matters-even-in-julia" class="nav-link" data-scroll-target="#why-the-abstract-viewpoint-matters-even-in-julia">Why the abstract viewpoint matters, even in Julia</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#next" id="toc-next" class="nav-link" data-scroll-target="#next">Next</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/edit/main/lectures/03-linear-maps.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/AIRINA-Labs/linear-algebra-julia/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -552,6 +559,11 @@ window.Quarto = {
 <p class="subtitle lead">From the abstract map to the concrete matrix, and back</p>
 </div>
 
+<div>
+  <div class="description">
+    Linear maps between vector spaces and their matrix representations; the four fundamental subspaces; rank-nullity; diagonalisation — with Julia.
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -566,46 +578,151 @@ window.Quarto = {
 </header>
 
 
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Status
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Draft outline — full content to follow.</p>
-</div>
-</div>
+<section id="what-youll-get-from-this-lecture" class="level2">
+<h2 class="anchored" data-anchor-id="what-youll-get-from-this-lecture">What you’ll get from this lecture</h2>
+<p>By the end of this page you’ll be able to:</p>
+<ul>
+<li>State what a linear map is, and write down the matrix of a linear map once two bases are fixed.</li>
+<li>Transform a matrix representation under a change of basis, and recognise diagonalisation as a special case.</li>
+<li>Identify the four fundamental subspaces of a matrix and compute them in Julia.</li>
+<li>Apply the rank–nullity theorem to constrain the dimensions of those subspaces.</li>
+</ul>
+</section>
 <section id="the-two-viewpoints" class="level2">
 <h2 class="anchored" data-anchor-id="the-two-viewpoints">The two viewpoints</h2>
-<p>Linear algebra has two faces: the <strong>abstract</strong> view (linear maps between vector spaces) and the <strong>concrete</strong> view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.</p>
-<ul>
-<li>Given a basis <span class="math inline">\{e_1, \ldots, e_n\}</span> for <span class="math inline">V</span> and <span class="math inline">\{f_1, \ldots, f_m\}</span> for <span class="math inline">W</span>, a linear map <span class="math inline">T : V \to W</span> is represented by an <span class="math inline">m \times n</span> matrix <span class="math inline">[T]</span> whose <span class="math inline">j</span>-th column is the coordinates of <span class="math inline">T e_j</span> in the <span class="math inline">\{f_i\}</span> basis.</li>
-<li>Change of basis on <span class="math inline">V</span> multiplies <span class="math inline">[T]</span> on the right by an invertible <span class="math inline">n \times n</span> matrix. Change of basis on <span class="math inline">W</span> multiplies on the left by invertible <span class="math inline">m \times m</span>.</li>
-</ul>
+<p>Linear algebra has two faces: the <strong>abstract</strong> view — linear maps between vector spaces — and the <strong>concrete</strong> view — matrices of numbers, once you pick a basis. Working linear algebra moves between them constantly.</p>
+<p>A <strong>linear map</strong> <span class="math inline">T : V \to W</span> between real vector spaces satisfies <span class="math display">
+T(\alpha u + \beta v) = \alpha T(u) + \beta T(v) \quad \text{for all } u, v \in V, \alpha, \beta \in \mathbb{R}.
+</span> Everything that follows — matrices, rank, kernel, image — is a shadow cast by this definition once you choose coordinates.</p>
 </section>
-<section id="rank-image-kernel-quick-definitions" class="level2">
-<h2 class="anchored" data-anchor-id="rank-image-kernel-quick-definitions">Rank, image, kernel (quick definitions)</h2>
-<ul>
-<li><span class="math inline">\operatorname{Im}(T) = \{T v : v \in V\} \subseteq W</span> is a subspace.</li>
-<li><span class="math inline">\ker(T) = \{v \in V : T v = 0\} \subseteq V</span> is a subspace.</li>
-<li><strong>Rank–Nullity:</strong> <span class="math inline">\dim V = \dim \ker(T) + \dim \operatorname{Im}(T)</span>.</li>
-</ul>
-<p>In Julia:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">2</span> <span class="fl">4</span> <span class="fl">6</span>; <span class="fl">1</span> <span class="fl">1</span> <span class="fl">1</span>]</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(A)              <span class="co"># numerical rank — not the same as symbolic rank</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nullspace</span>(A)         <span class="co"># basis for ker(A) — numerical, via SVD</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="matrix-of-a-linear-map" class="level2">
+<h2 class="anchored" data-anchor-id="matrix-of-a-linear-map">Matrix of a linear map</h2>
+<p>Fix a basis <span class="math inline">\mathcal{B} = \{e_1, \ldots, e_n\}</span> for <span class="math inline">V</span> and a basis <span class="math inline">\mathcal{C} = \{f_1, \ldots, f_m\}</span> for <span class="math inline">W</span>. Each <span class="math inline">T(e_j) \in W</span> expands uniquely as <span class="math display">
+T(e_j) = \sum_{i=1}^{m} a_{ij} f_i, \qquad j = 1, \ldots, n.
+</span> Collecting the coefficients, the <span class="math inline">m \times n</span> matrix <span class="math display">
+[T]_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{bmatrix} a_{11} &amp; \cdots &amp; a_{1n} \\ \vdots &amp; &amp; \vdots \\ a_{m1} &amp; \cdots &amp; a_{mn} \end{bmatrix}
+</span> represents <span class="math inline">T</span> with respect to the two bases. The <span class="math inline">j</span>-th <em>column</em> is the coordinate vector of <span class="math inline">T(e_j)</span> in <span class="math inline">\mathcal{C}</span>. That’s the memorable rule: <strong>columns of the matrix = images of the basis vectors</strong>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: rotation of ℝ² by 90° counter-clockwise, in the standard basis</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   e1 = (1, 0) ↦ (0, 1) = 0·e1 + 1·e2</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   e2 = (0, 1) ↦ (-1, 0) = -1·e1 + 0·e2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">=</span> [<span class="fl">0</span> <span class="op">-</span><span class="fl">1</span>; <span class="fl">1</span> <span class="fl">0</span>]          <span class="co"># columns are the images of e1, e2</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">*</span> [<span class="fl">1.0</span>, <span class="fl">0.0</span>]            <span class="co"># [0, 1] — rotated e1</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">*</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>]            <span class="co"># [-1, 0] — rotated e2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="change-of-basis-worked-example-to-follow" class="level2">
-<h2 class="anchored" data-anchor-id="change-of-basis-worked-example-to-follow">Change of basis — worked example (to follow)</h2>
-<p>A concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map’s matrix is diagonal.</p>
+<section id="change-of-basis" class="level2">
+<h2 class="anchored" data-anchor-id="change-of-basis">Change of basis</h2>
+<p>Switch the basis of <span class="math inline">V</span> from <span class="math inline">\mathcal{B}</span> to <span class="math inline">\mathcal{B}' = \{e_1', \ldots, e_n'\}</span>. Let <span class="math inline">P</span> be the matrix whose <span class="math inline">j</span>-th column is <span class="math inline">e_j'</span> expressed in <span class="math inline">\mathcal{B}</span> (so <span class="math inline">P</span> is the <em>change-of-basis matrix from <span class="math inline">\mathcal{B}'</span> to <span class="math inline">\mathcal{B}</span></em>). Then <span class="math display">
+[T]_{\mathcal{C} \leftarrow \mathcal{B}'} = [T]_{\mathcal{C} \leftarrow \mathcal{B}} \cdot P.
+</span> If you also change the basis of <span class="math inline">W</span> from <span class="math inline">\mathcal{C}</span> to <span class="math inline">\mathcal{C}'</span> with change-of-basis matrix <span class="math inline">Q</span> (columns of <span class="math inline">\mathcal{C}'</span> in <span class="math inline">\mathcal{C}</span>), then <span class="math display">
+[T]_{\mathcal{C}' \leftarrow \mathcal{B}'} = Q^{-1} [T]_{\mathcal{C} \leftarrow \mathcal{B}} P.
+</span> In the special case <span class="math inline">V = W</span>, <span class="math inline">\mathcal{B} = \mathcal{C}</span>, <span class="math inline">\mathcal{B}' = \mathcal{C}'</span>, both <span class="math inline">P</span> and <span class="math inline">Q</span> coincide, and the formula collapses to <span class="math display">
+[T]_{\mathcal{B}'} = P^{-1} [T]_{\mathcal{B}} P.
+</span> This is <strong>similarity transformation</strong>. Two matrices are similar iff they represent the same linear map in different bases.</p>
+<p><strong>Diagonalisation is a special case.</strong> A matrix <span class="math inline">A</span> is diagonalisable over <span class="math inline">\mathbb{R}</span> iff there is a basis of eigenvectors; then <span class="math inline">P^{-1} A P = D</span> with <span class="math inline">D</span> diagonal. The abstract fact (same map, different coordinates) and the concrete fact (eigendecomposition exists) are the <em>same statement</em>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A simple diagonalisable example: A has eigenvalues 1 and 3</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">2</span> <span class="fl">1</span>; <span class="fl">1</span> <span class="fl">2</span>]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(A)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="fu">Diagonal</span>(E.values)      <span class="co"># 2×2 diagonal</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> E.vectors               <span class="co"># columns are eigenvectors</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>P <span class="op">\</span> A <span class="op">*</span> P                   <span class="co"># equals D up to floating-point noise</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="the-four-fundamental-subspaces" class="level2">
+<h2 class="anchored" data-anchor-id="the-four-fundamental-subspaces">The four fundamental subspaces</h2>
+<p>For <span class="math inline">A \in \mathbb{R}^{m \times n}</span> with rank <span class="math inline">r</span>, there are four linked subspaces (Strang’s framework in <em>Linear Algebra and Its Applications</em>):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Subspace</th>
+<th>Lives in</th>
+<th>Dimension</th>
+<th>Julia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\operatorname{Col}(A) = \operatorname{Im}(A) = \{Ax : x \in \mathbb{R}^n\}</span></td>
+<td><span class="math inline">\mathbb{R}^m</span></td>
+<td><span class="math inline">r</span></td>
+<td>columns corresponding to pivots of <code>A</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\operatorname{Row}(A) = \operatorname{Col}(A^\top)</span></td>
+<td><span class="math inline">\mathbb{R}^n</span></td>
+<td><span class="math inline">r</span></td>
+<td><code>transpose(A)</code>-based</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\operatorname{Null}(A) = \ker(A) = \{x : Ax = 0\}</span></td>
+<td><span class="math inline">\mathbb{R}^n</span></td>
+<td><span class="math inline">n - r</span></td>
+<td><code>nullspace(A)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\operatorname{Left-Null}(A) = \ker(A^\top)</span></td>
+<td><span class="math inline">\mathbb{R}^m</span></td>
+<td><span class="math inline">m - r</span></td>
+<td><code>nullspace(transpose(A))</code></td>
+</tr>
+</tbody>
+</table>
+<p>Orthogonality relations: <span class="math display">
+\operatorname{Row}(A) \perp \operatorname{Null}(A) \text{ in } \mathbb{R}^n, \qquad \operatorname{Col}(A) \perp \operatorname{Left-Null}(A) \text{ in } \mathbb{R}^m.
+</span> Each pair sums to the full space. Strang’s “big picture” diagram makes this concrete: every vector in <span class="math inline">\mathbb{R}^n</span> splits uniquely into a row-space component and a null-space component; <span class="math inline">A</span> maps the first to <span class="math inline">\operatorname{Col}(A)</span> and the second to <span class="math inline">0</span>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">2</span> <span class="fl">4</span> <span class="fl">6</span>; <span class="fl">1</span> <span class="fl">1</span> <span class="fl">1</span>]          <span class="co"># rank 2 (first two rows: second is 2× first)</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">rank</span>(A)                         <span class="co"># 2</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>nullity <span class="op">=</span> <span class="fu">size</span>(A, <span class="fl">2</span>) <span class="op">-</span> r            <span class="co"># 1 — one direction gets killed</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fu">nullspace</span>(A)                    <span class="co"># basis for ker(A), shape (3, 1)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>A <span class="op">*</span> N                                <span class="co"># ≈ zero vector, up to floating-point noise</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ranknullity-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="ranknullity-theorem">Rank–nullity theorem</h2>
+<p>For a linear map <span class="math inline">T : V \to W</span> with <span class="math inline">\dim V = n</span> finite: <span class="math display">
+\boxed{\dim \ker(T) + \dim \operatorname{Im}(T) = n.}
+</span></p>
+<p><strong>Proof sketch.</strong> Pick a basis <span class="math inline">\{v_1, \ldots, v_k\}</span> for <span class="math inline">\ker(T)</span> and extend to a basis <span class="math inline">\{v_1, \ldots, v_k, u_1, \ldots, u_{n-k}\}</span> of <span class="math inline">V</span>. One shows <span class="math inline">\{T(u_1), \ldots, T(u_{n-k})\}</span> is a basis for <span class="math inline">\operatorname{Im}(T)</span>: spanning by linearity, linear independence because any linear combination summing to zero pulls back through <span class="math inline">T^{-1}</span> into <span class="math inline">\ker(T)</span> and then into the trivial relation by independence of the <span class="math inline">\{v_i\}</span>. <span class="math inline">\square</span></p>
+<p><strong>Operational consequence.</strong> For <span class="math inline">A \in \mathbb{R}^{m \times n}</span>: <span class="math inline">\text{rank}(A) + \text{nullity}(A) = n</span>. If you know the rank, you know the nullity — and vice versa. In Julia, <code>rank(A)</code> gives <span class="math inline">r</span> via a numerical SVD-based threshold; <code>nullspace(A)</code> gives <span class="math inline">n - r</span> basis vectors.</p>
+</section>
+<section id="numerical-rank-is-not-symbolic-rank" class="level2">
+<h2 class="anchored" data-anchor-id="numerical-rank-is-not-symbolic-rank">Numerical rank is not symbolic rank</h2>
+<p>A key wrinkle for computational linear algebra: <code>rank(A)</code> is based on counting singular values above a tolerance. A matrix that is symbolically rank-deficient can numerically look full-rank, or vice versa, depending on floating-point perturbations.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Symbolic rank 1, numerical rank 1 — fine</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1.0</span> <span class="fl">2.0</span> <span class="fl">3.0</span>; <span class="fl">2.0</span> <span class="fl">4.0</span> <span class="fl">6.0</span>]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(A)                             <span class="co"># 1</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Nearly rank-deficient — numerical rank depends on tolerance</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> [<span class="fl">1.0</span> <span class="fl">1.0</span>; <span class="fl">1.0</span> <span class="fl">1.0</span> <span class="op">+</span> <span class="fl">1e-15</span>]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(B)                             <span class="co"># 1 (within default atol)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(B; atol<span class="op">=</span><span class="fl">1e-20</span>)                 <span class="co"># 2 (tighter threshold sees the perturbation)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>See Trefethen &amp; Bau, <em>Numerical Linear Algebra</em> (SIAM, 1997), for the full story on conditioning and the sensitivity of rank to perturbations.</p>
+</section>
+<section id="why-the-abstract-viewpoint-matters-even-in-julia" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-abstract-viewpoint-matters-even-in-julia">Why the abstract viewpoint matters, even in Julia</h2>
+<p>Three places where thinking “linear map, not matrix” sharpens the code:</p>
+<ol type="1">
+<li><strong>Dispatch on structure, not storage.</strong> <code>Symmetric(A)</code> doesn’t copy data — it tags the same memory as representing a symmetric operator. The map didn’t change; its representation did.</li>
+<li><strong>Linear operators that aren’t matrices.</strong> Discrete Fourier transforms, convolutions, projections onto subspaces — all linear maps you’d never store as a dense matrix. In Julia, <code>LinearMaps.jl</code> wraps them as <em>implicit</em> linear operators that <code>*</code>, <code>\</code>, and Krylov solvers consume without materialising the matrix.</li>
+<li><strong>Change of basis before decomposition.</strong> Wavelet, polynomial, or Chebyshev bases change which basis a problem is “almost diagonal” in. Pick the right basis and the decomposition becomes trivial.</li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><strong>Strang, Gilbert.</strong> <em>Linear Algebra and Its Applications</em> (4th or 5th ed.). The four-subspaces picture is Chapter 3.</li>
+<li><strong>Trefethen, Lloyd N. &amp; David Bau III.</strong> <em>Numerical Linear Algebra</em>. SIAM, 1997. Lectures 1–5 cover the matrix-as-linear-map viewpoint in the numerical-analysis register.</li>
+<li><strong>Boyd, Stephen &amp; Lieven Vandenberghe.</strong> <em>Introduction to Applied Linear Algebra</em>. Cambridge University Press. Free PDF + Julia companion: <a href="https://web.stanford.edu/~boyd/vmls/" class="uri">https://web.stanford.edu/~boyd/vmls/</a>.</li>
+</ul>
 </section>
 <section id="next" class="level2">
 <h2 class="anchored" data-anchor-id="next">Next</h2>
-<p>→ <a href="../lectures/04-decompositions.html">Lecture 4 · Four canonical decompositions</a></p>
+<p>→ <a href="../lectures/04-decompositions.html">Lecture 4 · Four canonical decompositions</a> — LU, QR, Cholesky, SVD, with the cost and stability trade-offs that tell you when each one is the right tool.</p>
 
 
 <!-- -->
@@ -1200,44 +1317,151 @@ window.Quarto = {
       </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "3 · Linear maps and matrix representations"</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "From the abstract map to the concrete matrix, and back"</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>::: {.callout-warning}</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">### Status</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>Draft outline — full content to follow.</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>:::</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## The two viewpoints</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>Linear algebra has two faces: the **abstract** view (linear maps between vector spaces) and the **concrete** view (matrices of numbers, once you pick a basis). Working linear algebra moves between the two constantly.</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Given a basis $<span class="sc">\{</span>e_1, \ldots, e_n<span class="sc">\}</span>$ for $V$ and $<span class="sc">\{</span>f_1, \ldots, f_m<span class="sc">\}</span>$ for $W$, a linear map $T : V \to W$ is represented by an $m \times n$ matrix $<span class="co">[</span><span class="ot">T</span><span class="co">]</span>$ whose $j$-th column is the coordinates of $T e_j$ in the $<span class="sc">\{</span>f_i<span class="sc">\}</span>$ basis.</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Change of basis on $V$ multiplies $<span class="co">[</span><span class="ot">T</span><span class="co">]</span>$ on the right by an invertible $n \times n$ matrix. Change of basis on $W$ multiplies on the left by invertible $m \times m$.</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## Rank, image, kernel (quick definitions)</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\operatorname{Im}(T) = <span class="sc">\{</span>T v : v \in V<span class="sc">\}</span> \subseteq W$ is a subspace.</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\ker(T) = <span class="sc">\{</span>v \in V : T v = 0<span class="sc">\}</span> \subseteq V$ is a subspace.</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Rank–Nullity:** $\dim V = \dim \ker(T) + \dim \operatorname{Im}(T)$.</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>In Julia:</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">2</span> <span class="fl">4</span> <span class="fl">6</span>; <span class="fl">1</span> <span class="fl">1</span> <span class="fl">1</span>]</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(A)              <span class="co"># numerical rank — not the same as symbolic rank</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="fu">nullspace</span>(A)         <span class="co"># basis for ker(A) — numerical, via SVD</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="fu">## Change of basis — worked example (to follow)</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>A concrete small example will illustrate what changes when you switch from standard basis to an eigenbasis. Diagonalisation is a special case: find a basis in which the map's matrix is diagonal.</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 4 · Four canonical decompositions</span><span class="co">](04-decompositions.qmd)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "3 · Linear maps and matrix representations"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "From the abstract map to the concrete matrix, and back"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> "Linear maps between vector spaces and their matrix representations; the four fundamental subspaces; rank-nullity; diagonalisation — with Julia."</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## What you'll get from this lecture</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>By the end of this page you'll be able to:</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>State what a linear map is, and write down the matrix of a linear map once two bases are fixed.</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Transform a matrix representation under a change of basis, and recognise diagonalisation as a special case.</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Identify the four fundamental subspaces of a matrix and compute them in Julia.</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Apply the rank–nullity theorem to constrain the dimensions of those subspaces.</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## The two viewpoints</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>Linear algebra has two faces: the **abstract** view — linear maps between vector spaces — and the **concrete** view — matrices of numbers, once you pick a basis. Working linear algebra moves between them constantly.</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>A **linear map** $T : V \to W$ between real vector spaces satisfies</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>T(\alpha u + \beta v) = \alpha T(u) + \beta T(v) \quad \text{for all } u, v \in V, \alpha, \beta \in \mathbb{R}.</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>Everything that follows — matrices, rank, kernel, image — is a shadow cast by this definition once you choose coordinates.</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="fu">## Matrix of a linear map</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>Fix a basis $\mathcal{B} = <span class="sc">\{</span>e_1, \ldots, e_n<span class="sc">\}</span>$ for $V$ and a basis $\mathcal{C} = <span class="sc">\{</span>f_1, \ldots, f_m<span class="sc">\}</span>$ for $W$. Each $T(e_j) \in W$ expands uniquely as</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>T(e_j) = \sum_{i=1}^{m} a_{ij} f_i, \qquad j = 1, \ldots, n.</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>Collecting the coefficients, the $m \times n$ matrix</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">T</span><span class="co">]</span>_{\mathcal{C} \leftarrow \mathcal{B}} = \begin{bmatrix} a_{11} &amp; \cdots &amp; a_{1n} \\ \vdots &amp; &amp; \vdots \\ a_{m1} &amp; \cdots &amp; a_{mn} \end{bmatrix}</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>represents $T$ with respect to the two bases. The $j$-th *column* is the coordinate vector of $T(e_j)$ in $\mathcal{C}$. That's the memorable rule: **columns of the matrix = images of the basis vectors**.</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="im">using</span> <span class="bu">LinearAlgebra</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: rotation of ℝ² by 90° counter-clockwise, in the standard basis</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a><span class="co">#   e1 = (1, 0) ↦ (0, 1) = 0·e1 + 1·e2</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a><span class="co">#   e2 = (0, 1) ↦ (-1, 0) = -1·e1 + 0·e2</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">=</span> [<span class="fl">0</span> <span class="op">-</span><span class="fl">1</span>; <span class="fl">1</span> <span class="fl">0</span>]          <span class="co"># columns are the images of e1, e2</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">*</span> [<span class="fl">1.0</span>, <span class="fl">0.0</span>]            <span class="co"># [0, 1] — rotated e1</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>R90 <span class="op">*</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>]            <span class="co"># [-1, 0] — rotated e2</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a><span class="fu">## Change of basis</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>Switch the basis of $V$ from $\mathcal{B}$ to $\mathcal{B}' = <span class="sc">\{</span>e_1', \ldots, e_n'<span class="sc">\}</span>$. Let $P$ be the matrix whose $j$-th column is $e_j'$ expressed in $\mathcal{B}$ (so $P$ is the *change-of-basis matrix from $\mathcal{B}'$ to $\mathcal{B}$*). Then</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">T</span><span class="co">]</span>_{\mathcal{C} \leftarrow \mathcal{B}'} = [T]_{\mathcal{C} \leftarrow \mathcal{B}} \cdot P.</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>If you also change the basis of $W$ from $\mathcal{C}$ to $\mathcal{C}'$ with change-of-basis matrix $Q$ (columns of $\mathcal{C}'$ in $\mathcal{C}$), then</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">T</span><span class="co">]</span>_{\mathcal{C}' \leftarrow \mathcal{B}'} = Q^{-1} [T]_{\mathcal{C} \leftarrow \mathcal{B}} P.</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>In the special case $V = W$, $\mathcal{B} = \mathcal{C}$, $\mathcal{B}' = \mathcal{C}'$, both $P$ and $Q$ coincide, and the formula collapses to</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">T</span><span class="co">]</span>_{\mathcal{B}'} = P^{-1} [T]_{\mathcal{B}} P.</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>This is **similarity transformation**. Two matrices are similar iff they represent the same linear map in different bases.</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>**Diagonalisation is a special case.** A matrix $A$ is diagonalisable over $\mathbb{R}$ iff there is a basis of eigenvectors; then $P^{-1} A P = D$ with $D$ diagonal. The abstract fact (same map, different coordinates) and the concrete fact (eigendecomposition exists) are the *same statement*.</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a><span class="co"># A simple diagonalisable example: A has eigenvalues 1 and 3</span></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">2</span> <span class="fl">1</span>; <span class="fl">1</span> <span class="fl">2</span>]</span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>E <span class="op">=</span> <span class="fu">eigen</span>(A)</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="fu">Diagonal</span>(E.values)      <span class="co"># 2×2 diagonal</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> E.vectors               <span class="co"># columns are eigenvectors</span></span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>P <span class="op">\</span> A <span class="op">*</span> P                   <span class="co"># equals D up to floating-point noise</span></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a><span class="fu">## The four fundamental subspaces</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>For $A \in \mathbb{R}^{m \times n}$ with rank $r$, there are four linked subspaces (Strang's framework in *Linear Algebra and Its Applications*):</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Subspace <span class="pp">|</span> Lives in <span class="pp">|</span> Dimension <span class="pp">|</span> Julia <span class="pp">|</span></span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\operatorname{Col}(A) = \operatorname{Im}(A) = <span class="sc">\{</span>Ax : x \in \mathbb{R}^n<span class="sc">\}</span>$ <span class="pp">|</span> $\mathbb{R}^m$ <span class="pp">|</span> $r$ <span class="pp">|</span> columns corresponding to pivots of <span class="in">`A`</span> <span class="pp">|</span></span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\operatorname{Row}(A) = \operatorname{Col}(A^\top)$ <span class="pp">|</span> $\mathbb{R}^n$ <span class="pp">|</span> $r$ <span class="pp">|</span> <span class="in">`transpose(A)`</span>-based <span class="pp">|</span></span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\operatorname{Null}(A) = \ker(A) = <span class="sc">\{</span>x : Ax = 0<span class="sc">\}</span>$ <span class="pp">|</span> $\mathbb{R}^n$ <span class="pp">|</span> $n - r$ <span class="pp">|</span> <span class="in">`nullspace(A)`</span> <span class="pp">|</span></span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\operatorname{Left-Null}(A) = \ker(A^\top)$ <span class="pp">|</span> $\mathbb{R}^m$ <span class="pp">|</span> $m - r$ <span class="pp">|</span> <span class="in">`nullspace(transpose(A))`</span> <span class="pp">|</span></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>Orthogonality relations:</span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>\operatorname{Row}(A) \perp \operatorname{Null}(A) \text{ in } \mathbb{R}^n, \qquad \operatorname{Col}(A) \perp \operatorname{Left-Null}(A) \text{ in } \mathbb{R}^m.</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>Each pair sums to the full space. Strang's "big picture" diagram makes this concrete: every vector in $\mathbb{R}^n$ splits uniquely into a row-space component and a null-space component; $A$ maps the first to $\operatorname{Col}(A)$ and the second to $0$.</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1</span> <span class="fl">2</span> <span class="fl">3</span>; <span class="fl">2</span> <span class="fl">4</span> <span class="fl">6</span>; <span class="fl">1</span> <span class="fl">1</span> <span class="fl">1</span>]          <span class="co"># rank 2 (first two rows: second is 2× first)</span></span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="fu">rank</span>(A)                         <span class="co"># 2</span></span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>nullity <span class="op">=</span> <span class="fu">size</span>(A, <span class="fl">2</span>) <span class="op">-</span> r            <span class="co"># 1 — one direction gets killed</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> <span class="fu">nullspace</span>(A)                    <span class="co"># basis for ker(A), shape (3, 1)</span></span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>A <span class="op">*</span> N                                <span class="co"># ≈ zero vector, up to floating-point noise</span></span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a><span class="fu">## Rank–nullity theorem</span></span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>For a linear map $T : V \to W$ with $\dim V = n$ finite:</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>\boxed{\dim \ker(T) + \dim \operatorname{Im}(T) = n.}</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>**Proof sketch.** Pick a basis $<span class="sc">\{</span>v_1, \ldots, v_k<span class="sc">\}</span>$ for $\ker(T)$ and extend to a basis $<span class="sc">\{</span>v_1, \ldots, v_k, u_1, \ldots, u_{n-k}<span class="sc">\}</span>$ of $V$. One shows $<span class="sc">\{</span>T(u_1), \ldots, T(u_{n-k})<span class="sc">\}</span>$ is a basis for $\operatorname{Im}(T)$: spanning by linearity, linear independence because any linear combination summing to zero pulls back through $T^{-1}$ into $\ker(T)$ and then into the trivial relation by independence of the $<span class="sc">\{</span>v_i<span class="sc">\}</span>$. $\square$</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>**Operational consequence.** For $A \in \mathbb{R}^{m \times n}$: $\text{rank}(A) + \text{nullity}(A) = n$. If you know the rank, you know the nullity — and vice versa. In Julia, <span class="in">`rank(A)`</span> gives $r$ via a numerical SVD-based threshold; <span class="in">`nullspace(A)`</span> gives $n - r$ basis vectors.</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a><span class="fu">## Numerical rank is not symbolic rank</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>A key wrinkle for computational linear algebra: <span class="in">`rank(A)`</span> is based on counting singular values above a tolerance. A matrix that is symbolically rank-deficient can numerically look full-rank, or vice versa, depending on floating-point perturbations.</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a><span class="in">```julia</span></span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a><span class="co"># Symbolic rank 1, numerical rank 1 — fine</span></span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [<span class="fl">1.0</span> <span class="fl">2.0</span> <span class="fl">3.0</span>; <span class="fl">2.0</span> <span class="fl">4.0</span> <span class="fl">6.0</span>]</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(A)                             <span class="co"># 1</span></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a><span class="co"># Nearly rank-deficient — numerical rank depends on tolerance</span></span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> [<span class="fl">1.0</span> <span class="fl">1.0</span>; <span class="fl">1.0</span> <span class="fl">1.0</span> <span class="op">+</span> <span class="fl">1e-15</span>]</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(B)                             <span class="co"># 1 (within default atol)</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a><span class="fu">rank</span>(B; atol<span class="op">=</span><span class="fl">1e-20</span>)                 <span class="co"># 2 (tighter threshold sees the perturbation)</span></span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>See Trefethen &amp; Bau, *Numerical Linear Algebra* (SIAM, 1997), for the full story on conditioning and the sensitivity of rank to perturbations.</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a><span class="fu">## Why the abstract viewpoint matters, even in Julia</span></span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a>Three places where thinking "linear map, not matrix" sharpens the code:</span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Dispatch on structure, not storage.** <span class="in">`Symmetric(A)`</span> doesn't copy data — it tags the same memory as representing a symmetric operator. The map didn't change; its representation did.</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Linear operators that aren't matrices.** Discrete Fourier transforms, convolutions, projections onto subspaces — all linear maps you'd never store as a dense matrix. In Julia, <span class="in">`LinearMaps.jl`</span> wraps them as *implicit* linear operators that `*<span class="in">`, `</span><span class="sc">\`</span>, and Krylov solvers consume without materialising the matrix.</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Change of basis before decomposition.** Wavelet, polynomial, or Chebyshev bases change which basis a problem is "almost diagonal" in. Pick the right basis and the decomposition becomes trivial.</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Strang, Gilbert.** *Linear Algebra and Its Applications* (4th or 5th ed.). The four-subspaces picture is Chapter 3.</span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Trefethen, Lloyd N. &amp; David Bau III.** *Numerical Linear Algebra*. SIAM, 1997. Lectures 1–5 cover the matrix-as-linear-map viewpoint in the numerical-analysis register.</span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Boyd, Stephen &amp; Lieven Vandenberghe.** *Introduction to Applied Linear Algebra*. Cambridge University Press. Free PDF + Julia companion: <span class="ot">&lt;https://web.stanford.edu/~boyd/vmls/&gt;</span>.</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next</span></span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>→ <span class="co">[</span><span class="ot">Lecture 4 · Four canonical decompositions</span><span class="co">](04-decompositions.qmd)</span> — LU, QR, Cholesky, SVD, with the cost and stability trade-offs that tell you when each one is the right tool.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
